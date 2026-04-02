@@ -1,7 +1,6 @@
 module ro.vspac.persistence {
   requires ro.vspac.domain;
   requires static lombok;
-
   requires spring.beans;
   requires spring.context;
   requires spring.core;

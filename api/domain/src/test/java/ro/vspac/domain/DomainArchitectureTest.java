@@ -17,9 +17,7 @@ class DomainArchitectureTest {
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage(
-              "ro.vspac.domain.port..",
-              "ro.vspac.domain.usecase..",
-              "ro.vspac.domain.config..");
+              "ro.vspac.domain.port..", "ro.vspac.domain.usecase..", "ro.vspac.domain.config..");
 
   @ArchTest
   static final ArchRule ports_do_not_depend_on_usecase_or_config =

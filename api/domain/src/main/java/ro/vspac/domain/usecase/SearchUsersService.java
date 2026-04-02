@@ -12,8 +12,8 @@ public class SearchUsersService implements SearchUsersUseCase {
 
   @NonNull private final UserRepository userRepository;
 
-  @Override
-  public List<User> search(String query) {
+  @NonNull @Override
+  public List<User> search(@NonNull String query) {
     return userRepository.search(query);
   }
 }

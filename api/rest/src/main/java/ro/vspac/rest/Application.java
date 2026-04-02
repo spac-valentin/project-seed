@@ -11,7 +11,14 @@ import ro.vspac.rest.config.WebConfig;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@Import({DomainConfig.class, PersistenceConfig.class, MappersConfig.class, WebConfig.class, UserController.class})
+@Import({
+  DomainConfig.class,
+  PersistenceConfig.class,
+  MappersConfig.class,
+  WebConfig.class,
+  UserController.class,
+  GlobalExceptionHandler.class
+})
 public class Application {
 
   static void main(String[] args) {

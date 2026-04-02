@@ -5,10 +5,10 @@ import lombok.NonNull;
 
 @Builder(toBuilder = true)
 public record UserDto(
+    @NonNull String email,
     long id,
     @NonNull String firstName,
     @NonNull String lastName,
-    @NonNull String email,
     @NonNull String dateOfBirth,
     @NonNull String department,
     @NonNull String role,
