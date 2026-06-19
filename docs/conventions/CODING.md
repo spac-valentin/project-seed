@@ -109,6 +109,13 @@ Return a consistent error shape:
 - Use **MapStruct** for all DTO-to-domain and entity-to-domain mapping.
 - Mapper interfaces live in the feature package (for DTOs) or in `persistence/` (for entities).
 
+### Documentation
+
+- All APIs **must** have OpenAPI documentation.
+- Use `springdoc-openapi` to generate the OpenAPI spec automatically from code.
+- Annotate controllers with `@Operation`, `@ApiResponse`, and `@Schema` where the auto-generated docs are insufficient.
+- The OpenAPI spec must be available at `/v3/api-docs` and Swagger UI at `/swagger-ui.html`.
+
 ### Pagination
 
 - Use Spring's `Pageable` in controllers and repositories.
