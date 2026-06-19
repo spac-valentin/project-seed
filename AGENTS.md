@@ -7,7 +7,7 @@
 ## Table of Contents
 
 - [Project Overview](#project-overview)
-- [Architecture — Ports & Adapters (Hexagonal)](#architecture--ports--adapters-hexagonal)
+- [Architecture — Vertical Slices with Pure Domain](#architecture--vertical-slices-with-pure-domain)
 - [Build System](#build-system)
 - [Dependency Management](#dependency-management)
 - [Code Quality & Linting](#code-quality--linting)
@@ -26,61 +26,53 @@
 | **Language**      | Java 25                                            |
 | **Framework**     | Spring Boot 4.1.x                                  |
 | **Build tool**    | Gradle (Groovy DSL)                                |
-| **Architecture**  | Ports & Adapters (Hexagonal), enforced by ArchUnit | 
+| **Architecture**  | Vertical slices + pure domain model (see [ADR-0002](docs/adr/0002-pragmatic-vertical-slice-architecture.md)) |
 | **API styles**    | REST + Event-driven (Pub/Sub)                      |
 
 
 ---
 
-## Architecture — Ports & Adapters (Hexagonal)
+## Architecture — Vertical Slices with Pure Domain
 
-Every micro-service follows **Ports & Adapters** (Hexagonal Architecture). The package structure inside each service is:
+Every micro-service is organized by **feature**, not by layer. The domain model is framework-free, and external dependencies are accessed through outbound port interfaces.
 
 ```
 com.projectseed.<service>/
-├── domain/                     # Core business logic — NO framework dependencies
-│   ├── model/                  # Domain entities, value objects, enums
-│   ├── port/
-│   │   ├── in/                 # Inbound ports (use-case interfaces)
-│   │   └── out/                # Outbound ports (repository/gateway interfaces)
-│   ├── service/                # Domain services implementing inbound ports
-│   └── exception/              # Domain-specific exceptions
+├── model/                          # Domain entities, value objects, enums — NO framework annotations
 │
-├── adapter/
-│   ├── in/
-│   │   ├── web/                # REST controllers (inbound adapter)
-│   │   │   ├── dto/            # Request/Response DTOs
-│   │   │   └── mapper/         # DTO ↔ Domain mappers
-│   │   └── messaging/          # Pub/Sub subscribers (inbound adapter)
-│   │
-│   └── out/
-│       ├── persistence/        # JPA/JDBC repositories (outbound adapter)
-│       │   ├── entity/         # JPA entities
-│       │   ├── mapper/         # Entity ↔ Domain mappers
-│       │   └── repository/     # Spring Data repositories
-│       └── messaging/          # Pub/Sub publishers (outbound adapter)
+├── <feature>/                      # One package per feature / use-case
+│   ├── <Feature>Service.java       # Business logic
+│   ├── <Feature>Controller.java    # REST endpoint
+│   ├── <Feature>Request.java       # Request DTO (record)
+│   ├── <Feature>Response.java      # Response DTO (record)
+│   └── <Feature>Mapper.java        # MapStruct mapper (DTO ↔ domain)
 │
-└── config/                     # Spring configuration & bean wiring
+├── port/                           # Outbound port interfaces (repository, gateway, publisher)
+│
+├── persistence/                    # Outbound adapter — JPA entities, Spring Data repositories, mappers
+│
+├── messaging/                      # Pub/Sub publishers and subscribers
+│
+├── exception/                      # Domain-specific exceptions
+│
+└── config/                         # Spring @Configuration classes & bean wiring
 ```
 
 ### Architecture Rules (enforced by ArchUnit)
 
-These rules are enforced at build time via ArchUnit tests. **Do not violate them.**
-
 | Rule | Description |
 |------|-------------|
-| **Domain independence** | `domain` package must NOT depend on `adapter` or `config` packages |
-| **Domain purity** | `domain` package must NOT import Spring Framework classes |
-| **Adapter isolation** | Adapters must NOT depend on each other (e.g., `adapter.in.web` must not import `adapter.out.persistence`) |
-| **Port direction** | Inbound adapters depend on inbound ports only; outbound adapters implement outbound ports only |
-| **No framework in domain** | Domain model classes must not be annotated with JPA/Spring annotations |
+| **Domain model purity** | `model` package must NOT import Spring, JPA, or any framework classes |
+| **Port direction** | Feature services depend on outbound port interfaces, never on adapter implementations directly |
+| **No framework in model** | Domain model classes must not be annotated with JPA/Spring annotations |
 
 ### Key Principles
 
-- **Dependency rule**: Dependencies always point inward — adapters → ports → domain.
-- **Domain model is framework-free**: Use plain Java objects in `domain.model`. JPA entities live in `adapter.out.persistence.entity` and are mapped to/from domain models.
-- **Ports are interfaces**: All ports (`port.in`, `port.out`) are Java interfaces. Domain services implement inbound ports. Outbound adapters implement outbound ports.
-- **DTOs are adapter concerns**: REST DTOs live in `adapter.in.web.dto`. They never leak into the domain.
+- **Feature packages are self-contained**: controller, service, DTOs, and mapper for a feature live together.
+- **Domain model is framework-free**: plain Java objects in `model/`. JPA entities live in `persistence/` and are mapped to/from domain models.
+- **Outbound ports are interfaces**: repository and gateway contracts live in `port/`. Implementations live in `persistence/` or `messaging/`.
+- **No inbound port interfaces by default**: controllers call services directly. Introduce an inbound port interface only when multiple adapters (e.g., REST + Pub/Sub) invoke the same use-case.
+- **DTOs are feature concerns**: request/response records live in the feature package. They never leak into the domain model.
 
 ---
 
@@ -144,20 +136,20 @@ All services use **JUnit 5** as the test framework. Tests live under `src/test/`
 | **WireMock** | Stubbing external HTTP services |
 | **Cucumber** | BDD acceptance tests |
 | **ArchUnit** | Architecture rule enforcement |
+| **Instancio** | Test data generation |
 
 ### Test Classification
 
 | Type | Location | Scope | Infra |
 |------|----------|-------|-------|
-| **Unit tests** | `src/test/.../domain/` | Domain services, mappers, pure logic | None — no Spring context |
-| **Adapter unit tests** | `src/test/.../adapter/` | Individual adapters with mocked ports | Mockito |
+| **Unit tests** | `src/test/.../<feature>/` | Services, mappers, pure logic | None — no Spring context |
 | **Integration tests** | `src/test/.../integration/` | Full Spring context with real infra | Testcontainers (PostgreSQL, Pub/Sub emulator) |
-| **Architecture tests** | `src/test/.../architecture/` | ArchUnit rules for hexagonal enforcement | None |
+| **Architecture tests** | `src/test/.../architecture/` | ArchUnit rules for domain purity | None |
 | **BDD tests** | `src/test/.../bdd/` | Cucumber feature files + step definitions | As needed |
 
 ### Testing Conventions
 
-- **Domain tests must not start a Spring context.** Instantiate domain services manually, inject mocked outbound ports.
+- **Unit tests must not start a Spring context.** Instantiate services manually, inject mocked outbound ports.
 - **Integration tests** use `@SpringBootTest` + Testcontainers. Use `@Testcontainers` and `@Container` annotations.
 - **Test naming**: use descriptive method names — `shouldReturnOrder_whenOrderExists()`, not `test1()`.
 - **One assertion concept per test** — prefer multiple small tests over one giant test.
@@ -200,26 +192,26 @@ All services use **JUnit 5** as the test framework. Tests live under `src/test/`
 
 ### Adding a new REST endpoint
 
-1. Define the use-case interface in `domain/port/in/` (e.g., `CreateOrderUseCase`).
-2. Implement the use-case in `domain/service/` (e.g., `CreateOrderService`).
-3. If the use-case needs external data, define an outbound port in `domain/port/out/`.
-4. Implement the outbound port adapter in `adapter/out/persistence/` or `adapter/out/messaging/`.
-5. Create the REST controller in `adapter/in/web/`, mapping DTOs to domain objects.
-6. Wire everything in `config/` using Spring `@Configuration` + `@Bean` if needed.
-7. Write tests: unit test for domain service, adapter test for controller, integration test end-to-end.
+1. Create a feature package under the service: `<feature>/`.
+2. Add the service class with business logic (e.g., `CreateOrderService`).
+3. If the service needs external data, define an outbound port interface in `port/`.
+4. Implement the outbound port in `persistence/` or `messaging/`.
+5. Add the controller, request/response records, and MapStruct mapper in the feature package.
+6. Wire beans in `config/` using `@Configuration` + `@Bean`.
+7. Write tests: unit test for the service, integration test end-to-end.
 
 ### Adding a new Pub/Sub consumer
 
-1. Define the inbound port in `domain/port/in/`.
-2. Implement the domain service.
-3. Create the Pub/Sub subscriber adapter in `adapter/in/messaging/`.
-4. The subscriber receives the message, maps it to a domain command, and calls the inbound port.
+1. Create a feature package (or add to an existing one if it belongs to the same feature).
+2. Implement the service with business logic.
+3. Create the Pub/Sub subscriber in the feature package or `messaging/`.
+4. The subscriber maps the message to a domain command and calls the service.
 
 ### Adding a new Pub/Sub publisher
 
-1. Define the outbound port in `domain/port/out/` (e.g., `OrderEventPublisher`).
-2. Implement the adapter in `adapter/out/messaging/` using Spring Cloud GCP Pub/Sub.
-3. The domain service calls the outbound port — it doesn't know about Pub/Sub.
+1. Define the outbound port interface in `port/` (e.g., `OrderEventPublisher`).
+2. Implement the adapter in `messaging/` using Spring Cloud GCP Pub/Sub.
+3. The service calls the outbound port — it doesn't know about Pub/Sub.
 
 ### Adding a shared utility
 
@@ -232,7 +224,6 @@ All services use **JUnit 5** as the test framework. Tests live under `src/test/`
 1. Create a new directory at root level: `<service-name>/`.
 2. Add a `build.gradle` applying the same plugins as existing services.
 3. Include it in `settings.gradle`.
-4. Follow the hexagonal package structure defined above.
+4. Follow the vertical-slice package structure defined above.
 5. Add a Helm chart under `helm/<service-name>/`.
 6. Add CI workflow entries.
-
