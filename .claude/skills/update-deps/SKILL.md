@@ -26,6 +26,15 @@ Updates `gradle/libs.versions.toml` using the `versionCatalogUpdate` Gradle task
    git diff gradle/libs.versions.toml
    ```
 
+3. If there were changes, regenerate lock files for all subprojects:
+   ```bash
+   ./gradlew dependencies --write-locks 2>&1
+   ```
+   Then for each subproject (check `settings.gradle` for `include` lines):
+   ```bash
+   ./gradlew :<subproject>:dependencies --write-locks 2>&1
+   ```
+
 4. Present a report to the user with:
    - A table of updated dependencies: library name, old version, new version
    - Flag any **major version bumps** (e.g. 2.x -> 3.x) — these are likely breaking and the user should review changelogs

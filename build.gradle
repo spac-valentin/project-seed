@@ -7,6 +7,10 @@ group = 'ro.vspac'
 version = '1.0-SNAPSHOT'
 
 allprojects {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+
     afterEvaluate {
         if (plugins.hasPlugin(JavaPlugin)) {
             apply plugin: 'com.diffplug.spotless'

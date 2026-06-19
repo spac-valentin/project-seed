@@ -116,5 +116,11 @@ else
   echo "  Created ConventionArchTest.java"
 fi
 
+# --- 5. Generate dependency lock file ---
+
+echo "  Generating dependency lock file..."
+(cd "$PROJECT_ROOT" && ./gradlew ":$SERVICE_NAME:dependencies" --write-locks > /dev/null 2>&1)
+echo "  Created gradle.lockfile"
+
 echo ""
 echo "Done! Run './gradlew $SERVICE_NAME:build' to verify."
