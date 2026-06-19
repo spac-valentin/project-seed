@@ -145,9 +145,36 @@ Return a consistent error shape:
 
 ## Testing
 
+### Test Libraries
+
+| Library | Purpose |
+|---------|---------|
+| **JUnit 5** | Test framework |
+| **AssertJ** | Fluent assertions |
+| **Mockito** | Mocking in unit tests |
+| **Testcontainers** | Real PostgreSQL / Pub/Sub emulator in integration tests |
+| **WireMock** | Stubbing external HTTP services |
+| **Cucumber** | BDD acceptance tests |
+| **ArchUnit** | Architecture rule enforcement |
+| **Instancio** | Test data generation |
+
+### Test Classification
+
+| Type | Location | Scope | Infra |
+|------|----------|-------|-------|
+| **Unit tests** | `src/test/.../<feature>/` | Services, mappers, pure logic | None — no Spring context |
+| **Integration tests** | `src/test/.../integration/` | Full Spring context with real infra | Testcontainers (PostgreSQL, Pub/Sub emulator) |
+| **Architecture tests** | `src/test/.../architecture/` | ArchUnit rules for domain purity | None |
+| **BDD tests** | `src/test/.../bdd/` | Cucumber feature files + step definitions | As needed |
+
 ### Structure
 
-Use **Given / When / Then** sections in test methods:
+- Use **Given / When / Then** sections in test methods:
+- **Unit tests must not start a Spring context.** Instantiate services manually, inject mocked outbound ports.
+- **Integration tests** use `@SpringBootTest` + Testcontainers. Use `@Testcontainers` and `@Container` annotations.
+- **Test naming**: use descriptive method names — `shouldReturnOrder_whenOrderExists()`, not `test1()`.
+- **One assertion concept per test** — prefer multiple small tests over one giant test.
+- Shared test utilities (builders, fakes, mothers) go in `shared/test-fixtures/`.
 
 ```java
 @Test
@@ -167,7 +194,6 @@ void shouldReturnOrder_whenOrderExists() {
 ### Test data
 
 - Use **Instancio** for generating test data.
-- Shared test utilities (builders, fakes, mothers) go in `shared/test-fixtures/`.
 
 ### Mocking
 
@@ -190,5 +216,5 @@ void shouldReturnOrder_whenOrderExists() {
 
 - All versions in `gradle/libs.versions.toml` — never hardcode versions in `build.gradle`.
 - Add the catalog entry first, then reference the alias.
-- Run `./gradlew buildHealth` to detect unused or misused dependencies.
+- See [AGENTS.md § Code Quality](../../AGENTS.md#code-quality--linting) for available Gradle verification commands.
 

@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+    Project-seed Checkstyle configuration.
+    Enforces coding conventions from docs/conventions/CODING.md.
+-->
+<module name="Checker">
+    <property name="severity" value="error"/>
+
+    <!-- No System.out/err — use SLF4J -->
+    <module name="RegexpSingleline">
+        <property name="id" value="NoSystemOut"/>
+        <property name="format" value="System\.(out|err)\.(print|println|printf|format)"/>
+        <property name="message" value="Use SLF4J logging instead of System.out/err. See CODING.md § Logging."/>
+    </module>
+
+    <!-- No @Data — use records or @Builder -->
+    <module name="RegexpSingleline">
+        <property name="id" value="NoLombokData"/>
+        <property name="format" value="@Data\b"/>
+        <property name="message" value="Do not use @Data. Use Java records or explicit Lombok annotations (@Builder). See CODING.md § Records vs Lombok."/>
+    </module>
+
+    <!-- No @Value (Lombok) — use records or @Builder -->
+    <module name="RegexpSingleline">
+        <property name="id" value="NoLombokValue"/>
+        <property name="format" value="import\s+lombok\.Value\b"/>
+        <property name="message" value="Do not use Lombok @Value. Use Java records instead. See CODING.md § Records vs Lombok."/>
+    </module>
+
+    <!-- No @Getter/@Setter — use records or explicit methods -->
+    <module name="RegexpSingleline">
+        <property name="id" value="NoLombokGetterSetter"/>
+        <property name="format" value="@(Getter|Setter)\b"/>
+        <property name="message" value="Do not use @Getter/@Setter. Use Java records or explicit methods. See CODING.md § Records vs Lombok."/>
+    </module>
+
+    <module name="TreeWalker">
+
+        <!-- No java.util.Date, java.sql.Date, or java.sql.Timestamp — use java.time exclusively -->
+        <module name="IllegalImport">
+            <property name="id" value="BannedLegacyDateImports"/>
+            <property name="illegalPkgs" value=""/>
+            <property name="illegalClasses" value="java.util.Date, java.sql.Timestamp, java.sql.Date"/>
+            <property name="message" value="Use java.time (Instant, ZonedDateTime, etc.) instead of legacy date types. See CODING.md § Date and Time."/>
+        </module>
+
+        <module name="SuppressWarningsHolder"/>
+
+    </module>
+
+    <module name="SuppressWarningsFilter"/>
+</module>

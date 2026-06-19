@@ -25,8 +25,17 @@ allprojects {
                 }
             }
 
+            apply plugin: 'checkstyle'
+            checkstyle {
+                configFile = rootProject.file('config/checkstyle/checkstyle.xml')
+                toolVersion = '10.23.1'
+                maxErrors = 0
+                maxWarnings = 0
+            }
+
             dependencies {
                 implementation enforcedPlatform(libs.slf4j.bom)
+                implementation enforcedPlatform(libs.spring.boot.dependencies)
                 testImplementation enforcedPlatform(libs.junit.bom)
             }
 
@@ -41,4 +50,21 @@ allprojects {
             }
         }
     }
+}
+
+tasks.register('installGitHooks') {
+    group = 'setup'
+    description = 'Configures git to use .githooks directory'
+    doLast {
+        exec {
+            commandLine 'git', 'config', 'core.hooksPath', '.githooks'
+        }
+        println 'Git hooks path set to .githooks/'
+    }
+}
+
+tasks.register('checkGradleVersions', Exec) {
+    group = 'verification'
+    description = 'Checks for hardcoded versions in build.gradle files'
+    commandLine 'bash', "${rootDir}/scripts/check-gradle-versions.sh"
 }

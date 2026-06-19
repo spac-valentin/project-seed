@@ -96,78 +96,38 @@ com.projectseed.<service>/
 
 ## Dependency Management
 
-- All dependency versions are centralized in **`gradle/libs.versions.toml`** (Gradle version catalog).
-- All services and shared modules reference the same catalog.
-- **Do NOT hardcode versions** in `build.gradle` files — always use the version catalog alias.
+- All dependency versions are centralized in **`gradle/libs.versions.toml`** — see [CODING.md § Dependencies](./docs/conventions/CODING.md#dependencies) for rules.
 - Use `./gradlew versionCatalogUpdate` to check for newer versions.
-- Use `./gradlew buildHealth` to detect unused dependencies or dependencies declared in the wrong configuration (e.g., `implementation` vs `runtimeOnly`).
+- Use `./gradlew buildHealth` to detect unused or misconfigured dependencies.
 
 ---
 
 ## Code Quality & Linting
 
-### Spotless
+| Tool | Command | What it does |
+|------|---------|-------------|
+| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format) |
+| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/` |
+| **ArchUnit** | runs with `./gradlew test` | Architecture rule enforcement — template in `config/archunit/` |
+| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies |
+| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle` |
+| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + version check |
 
-- Spotless enforces consistent code formatting across the entire repo.
-- Run `./gradlew spotlessApply` before committing.
+### Git Hooks
 
-### Build Health (Dependency Analysis)
-
-- The `autonomousapps.build-health` plugin analyzes dependency usage.
-- Run `./gradlew buildHealth` to get a report of:
-  - Unused dependencies (remove them)
-  - Dependencies used but not declared (add them)
-  - Dependencies on wrong configuration (fix `implementation` vs `api` vs `runtimeOnly`)
+- Run `./gradlew installGitHooks` to activate hooks in `.githooks/`.
+- **commit-msg**: validates Conventional Commits format.
 
 ---
 
 ## Testing Strategy
 
-All services use **JUnit 5** as the test framework. Tests live under `src/test/` in each service module.
-
-### Test Libraries
-
-| Library | Purpose |
-|---------|---------|
-| **JUnit 5** | Test framework |
-| **AssertJ** | Fluent assertions |
-| **Mockito** | Mocking in unit tests |
-| **Testcontainers** | Real PostgreSQL / Pub/Sub emulator in integration tests |
-| **WireMock** | Stubbing external HTTP services |
-| **Cucumber** | BDD acceptance tests |
-| **ArchUnit** | Architecture rule enforcement |
-| **Instancio** | Test data generation |
-
-### Test Classification
-
-| Type | Location | Scope | Infra |
-|------|----------|-------|-------|
-| **Unit tests** | `src/test/.../<feature>/` | Services, mappers, pure logic | None — no Spring context |
-| **Integration tests** | `src/test/.../integration/` | Full Spring context with real infra | Testcontainers (PostgreSQL, Pub/Sub emulator) |
-| **Architecture tests** | `src/test/.../architecture/` | ArchUnit rules for domain purity | None |
-| **BDD tests** | `src/test/.../bdd/` | Cucumber feature files + step definitions | As needed |
-
-### Testing Conventions
-
-- **Unit tests must not start a Spring context.** Instantiate services manually, inject mocked outbound ports.
-- **Integration tests** use `@SpringBootTest` + Testcontainers. Use `@Testcontainers` and `@Container` annotations.
-- **Test naming**: use descriptive method names — `shouldReturnOrder_whenOrderExists()`, not `test1()`.
-- **One assertion concept per test** — prefer multiple small tests over one giant test.
-- Shared test utilities (builders, fakes, mothers) go in `shared/test-fixtures/`.
-
----
+Tests live under `src/test/` in each service module. For test libraries, classification, structure, and conventions see [CODING.md § Testing](./docs/conventions/CODING.md#testing).
 
 ## Observability
 
-| Concern | Tool |
-|---------|------|
-| **Logging** | SLF4J (via Spring Boot's Logback) |
-| **Metrics** | Micrometer (auto-configured by Spring Boot Actuator) |
-
-- Use SLF4J's `LoggerFactory.getLogger(ClassName.class)` pattern.
-- Do NOT use `System.out.println` for logging.
-- Use structured log messages with key-value pairs where appropriate.
-- Micrometer metrics are auto-exposed via Spring Boot Actuator endpoints.
+- **Logging**: SLF4J — see [CODING.md § Logging](./docs/conventions/CODING.md#logging) for conventions.
+- **Metrics**: Micrometer (auto-configured by Spring Boot Actuator).
 
 ---
 
