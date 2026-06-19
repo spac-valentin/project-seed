@@ -1,41 +1,41 @@
-##!/usr/bin/env bash
-##
-## Validates commit messages follow Conventional Commits format.
-## Types: feat, fix, docs, style, refactor, test, chore, ci, perf, build
-##
-#
-#commit_msg_file="$1"
-#commit_msg=$(head -1 "$commit_msg_file")
-#
-## Allow merge commits and fixup/squash commits
-#if echo "$commit_msg" | grep -qE '^(Merge|Revert|fixup!|squash!) '; then
-#    exit 0
-#fi
-#
-#pattern='^(feat|fix|docs|style|refactor|test|chore|ci|perf|build)(\(.+\))?: .{1,}'
-#
-#if ! echo "$commit_msg" | grep -qE "$pattern"; then
-#    echo ""
-#    echo "ERROR: Commit message does not follow Conventional Commits format."
-#    echo ""
-#    echo "  Expected: <type>(<optional scope>): <description>"
-#    echo "  Types:    feat, fix, docs, style, refactor, test, chore, ci, perf, build"
-#    echo ""
-#    echo "  Examples:"
-#    echo "    feat(orders): add order cancellation endpoint"
-#    echo "    fix: resolve null pointer in user lookup"
-#    echo "    docs: update API documentation"
-#    echo ""
-#    echo "  Got: $commit_msg"
-#    echo ""
-#    exit 1
-#fi
-#
-## Check that the description starts with a lowercase letter
-#description=$(echo "$commit_msg" | sed -E 's/^[^:]+: //')
-#if echo "$description" | grep -qE '^[A-Z]'; then
-#    echo ""
-#    echo "WARNING: Commit description should start with a lowercase letter."
-#    echo "  Got: $description"
-#    echo ""
-#fi
+!/usr/bin/env bash
+
+# Validates commit messages follow Conventional Commits format.
+# Types: feat, fix, docs, style, refactor, test, chore, ci, perf, build
+
+
+commit_msg_file="$1"
+commit_msg=$(head -1 "$commit_msg_file")
+
+# Allow merge commits and fixup/squash commits
+if echo "$commit_msg" | grep -qE '^(Merge|Revert|fixup!|squash!) '; then
+    exit 0
+fi
+
+pattern='^(feat|fix|docs|style|refactor|test|chore|ci|perf|build)(\(.+\))?: .{1,}'
+
+if ! echo "$commit_msg" | grep -qE "$pattern"; then
+    echo ""
+    echo "ERROR: Commit message does not follow Conventional Commits format."
+    echo ""
+    echo "  Expected: <type>(<optional scope>): <description>"
+    echo "  Types:    feat, fix, docs, style, refactor, test, chore, ci, perf, build"
+    echo ""
+    echo "  Examples:"
+    echo "    feat(orders): add order cancellation endpoint"
+    echo "    fix: resolve null pointer in user lookup"
+    echo "    docs: update API documentation"
+    echo ""
+    echo "  Got: $commit_msg"
+    echo ""
+    exit 1
+fi
+
+# Check that the description starts with a lowercase letter
+description=$(echo "$commit_msg" | sed -E 's/^[^:]+: //')
+if echo "$description" | grep -qE '^[A-Z]'; then
+    echo ""
+    echo "WARNING: Commit description should start with a lowercase letter."
+    echo "  Got: $description"
+    echo ""
+fi
