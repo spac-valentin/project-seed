@@ -1,9 +1,10 @@
 ---
 name: new-service
 description: >
-  Scaffold a new microservice module with hexagonal package structure, build.gradle,
-  ArchUnit convention test, and settings.gradle registration. Use this skill whenever the
-  user wants to create a new service, add a microservice, scaffold a module, or says things
+  Scaffold a new Spring Boot microservice module with the vertical-slice package layout
+  defined in ADR-0002, a build.gradle, ArchUnit convention test, application.yml,
+  Application.java, and settings.gradle registration. Use this skill whenever the user
+  wants to create a new service, add a microservice, scaffold a module, or says things
   like "new service", "create service", "scaffold service", "add microservice", or invokes
   /new-service. Also trigger when the user mentions adding a new bounded context or module
   to the project.
@@ -11,14 +12,15 @@ description: >
 
 # New Service Scaffolding
 
-This skill creates a new microservice by running `scripts/new-service.sh`.
+This skill creates a new Spring Boot microservice by running `scripts/new-service.sh`.
 
 ## What the script does
 
-1. Creates the directory structure with hexagonal packages (`model`, `port`, `persistence`, `messaging`, `config`)
-2. Generates a `build.gradle` with standard dependencies (Lombok, SLF4J, JUnit, Mockito, AssertJ, ArchUnit, Spring test deps)
-3. Registers the new module in `settings.gradle`
-4. Creates `ConventionArchTest.java` from the template in `config/archunit/`
+1. Creates the **vertical-slice** directory structure (`model/`, `port/`, `persistence/`, `messaging/`, `exception/`, `config/`, plus a `.gitkeep`'d placeholder feature package).
+2. Generates a `build.gradle` applying the `org.springframework.boot` and `io.spring.dependency-management` plugins, plus standard dependencies (Spring Boot starters, Lombok, MapStruct, SLF4J, JUnit, Mockito, AssertJ, ArchUnit).
+3. Generates `<Service>Application.java` and a minimal `src/main/resources/application.yml`.
+4. Registers the new module in `settings.gradle` and generates `gradle.lockfile`.
+5. Creates `ConventionArchTest.java` from the template in `config/archunit/`.
 
 ## How to use
 
@@ -32,4 +34,9 @@ Run the script from the project root:
 bash scripts/new-service.sh <service-name>
 ```
 
-Show the script output to the user. If the script exits with an error (name already exists, invalid format), relay the error message.
+Show the script output to the user. If the script exits with an error (name already exists, invalid format, lockfile generation failure), relay the error message and the captured Gradle log if present.
+
+## After running
+
+Remind the user to **commit the generated `gradle.lockfile`** alongside the rest of the scaffold — it is required for the dependency-locking enforcement configured in the root `build.gradle`.
+

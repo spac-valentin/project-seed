@@ -1,4 +1,4 @@
-!/usr/bin/env bash
+#!/usr/bin/env bash
 
 # Validates commit messages follow Conventional Commits format.
 # Types: feat, fix, docs, style, refactor, test, chore, ci, perf, build

@@ -3,10 +3,13 @@ archunit = "1.4.2"
 assertj = "3.27.7"
 junit = "6.1.0"
 lombok = "1.18.46"
+mapstruct = "1.6.3"
 mockito = "5.23.0"
 postgresql = "42.7.11"
 slf4j = "2.0.18"
 spring-boot = "4.1.0"
+spring-dependency-management = "1.1.7"
+springdoc = "3.0.3"
 testcontainer = "1.21.4"
 
 [libraries]
@@ -17,6 +20,8 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
 postgresTestcontainer = { module = "org.testcontainers:postgresql", version.ref = "testcontainer" }
@@ -25,8 +30,14 @@ slf4j-api = { module = "org.slf4j:slf4j-api" }
 slf4j-bom = { module = "org.slf4j:slf4j-bom", version.ref = "slf4j" }
 spring-beans = { module = "org.springframework:spring-beans" }
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
 spring-context = { module = "org.springframework:spring-context" }
 spring-data-commons = { module = "org.springframework.data:spring-data-commons" }
+springdoc-openapi-starter-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
 
 [bundles]
 junit-launcher = [
@@ -41,3 +52,7 @@ testcontainers = [
     "postgresTestcontainer",
     "postgresql",
 ]
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

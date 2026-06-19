@@ -1,7 +1,7 @@
 # Coding Conventions
 
 > Follow standard Java conventions unless this document states otherwise.
-> Use the latest Java language features (sealed types, pattern matching, records, string templates, etc.).
+> Use the latest Java language features (sealed types, pattern matching, records, switch expressions, etc.).
 
 ---
 
@@ -221,7 +221,13 @@ void shouldReturnOrder_whenOrderExists() {
 
 ## Dependencies
 
-- All versions in `gradle/libs.versions.toml` — never hardcode versions in `build.gradle`.
-- Add the catalog entry first, then reference the alias.
-- See [AGENTS.md § Code Quality](../../AGENTS.md#code-quality--linting) for available Gradle verification commands.
+Version catalog rules — these are enforced by [`scripts/check-gradle-versions.sh`](../../scripts/check-gradle-versions.sh) and run as part of `scripts/lint.sh`:
+
+- **All versions live in [`gradle/libs.versions.toml`](../../gradle/libs.versions.toml).** Never write `group:artifact:version` strings or `version "1.2.3"` blocks in any `build.gradle`.
+- **Add the catalog entry first.** Declare `[versions]`, `[libraries]`, and `[bundles]` in `libs.versions.toml`, then reference as `libs.<alias>` or `libs.bundles.<name>`.
+- **Pin via BOMs where possible** — use `enforcedPlatform(libs.<bom>)` for Spring Boot, JUnit, SLF4J. Individual coordinates pulled in by a BOM should be declared without a `version.ref`.
+- **Lock files are mandatory.** Every subproject has `dependencyLocking { lockAllConfigurations() }` enabled in the root `build.gradle`. Commit `gradle.lockfile` alongside any dependency change.
+- **Adding or replacing a framework requires an ADR.** See [CONVENTIONS.md § What requires an ADR](CONVENTIONS.md#what-requires-an-adr).
+
+See [AGENTS.md § Dependency Management](../../AGENTS.md#dependency-management) for the matching Gradle command reference.
 
