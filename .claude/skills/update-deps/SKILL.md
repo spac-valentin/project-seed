@@ -26,14 +26,15 @@ Updates `gradle/libs.versions.toml` using the `versionCatalogUpdate` Gradle task
    git diff gradle/libs.versions.toml
    ```
 
-3. If there were changes, regenerate lock files for all subprojects:
+3. If there were changes, regenerate the root lock files:
    ```bash
    ./gradlew dependencies --write-locks 2>&1
    ```
-   Then for each subproject (check `settings.gradle` for `include` lines):
+   Then, **for each subproject** registered in `settings.gradle` (`include '<name>'` lines), regenerate that subproject's lock file:
    ```bash
    ./gradlew :<subproject>:dependencies --write-locks 2>&1
    ```
+   If `settings.gradle` lists no `include` entries (this happens on a fresh seed before any service has been scaffolded), skip this step — there are no subprojects to lock.
 
 4. Present a report to the user with:
    - A table of updated dependencies: library name, old version, new version

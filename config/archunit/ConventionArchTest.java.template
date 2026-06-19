@@ -1,4 +1,4 @@
-package com.projectseed.SERVICE_NAME.architecture;
+package PACKAGE_PLACEHOLDER.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
  *
  */
 @AnalyzeClasses(
-    packages = "com.projectseed.SERVICE_NAME",
+    packages = "ro.vspac.SERVICE_NAME",
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ConventionArchTest {
 

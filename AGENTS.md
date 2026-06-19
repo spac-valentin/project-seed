@@ -37,7 +37,9 @@
 Every micro-service is organized by **feature**, not by layer. The domain model is framework-free, and external dependencies are accessed through outbound port interfaces.
 
 ```
-com.projectseed.<service>/
+ro.vspac.<service>/
+├── <Service>Application.java       # Spring Boot entrypoint (@SpringBootApplication)
+│
 ├── model/                          # Domain entities, value objects, enums — NO framework annotations
 │
 ├── <feature>/                      # One package per feature / use-case
@@ -96,9 +98,14 @@ com.projectseed.<service>/
 
 ## Dependency Management
 
-- All dependency versions are centralized in **`gradle/libs.versions.toml`** — see [CODING.md § Dependencies](./docs/conventions/CODING.md#dependencies) for rules.
-- Use `./gradlew versionCatalogUpdate` to check for newer versions.
-- Use `./gradlew buildHealth` to detect unused or misconfigured dependencies.
+> Rules of engagement: never hardcode a version in `build.gradle`. Add the alias to `gradle/libs.versions.toml`, then reference it as `libs.<alias>`. Hardcoded versions are blocked by `./gradlew checkGradleVersions` (run automatically by `scripts/lint.sh`).
+
+| Action | Command |
+|--------|---------|
+| Check for newer versions | `./gradlew versionCatalogUpdate` |
+| Detect unused or misconfigured deps | `./gradlew buildHealth` |
+| Reject hardcoded versions | `./gradlew checkGradleVersions` |
+| Regenerate lock files | `./gradlew :<subproject>:dependencies --write-locks` |
 
 ---
 
@@ -178,12 +185,3 @@ Tests live under `src/test/` in each service module. For test libraries, classif
 1. Add the class to `shared/common/`.
 2. Keep it business-agnostic — no domain logic in shared modules.
 3. Services depend on shared modules, never the reverse.
-
-### Adding a new service
-
-1. Create a new directory at root level: `<service-name>/`.
-2. Add a `build.gradle` applying the same plugins as existing services.
-3. Include it in `settings.gradle`.
-4. Follow the vertical-slice package structure defined above.
-5. Add a Helm chart under `helm/<service-name>/`.
-6. Add CI workflow entries.
