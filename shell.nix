@@ -10,6 +10,7 @@ in
 pkgs.mkShell {
   buildInputs = [
     pkgs.adr-tools
+    pkgs.nodejs_22
     pythonEnv
   ];
 
@@ -29,5 +30,15 @@ pkgs.mkShell {
       adr-viewer --adr-path $(cat .adr-dir) --serve --port 8000
     }
     export -f view-adrs
+
+    # Local npm global prefix so `npm install -g` works without sudo
+    export NPM_CONFIG_PREFIX="$PWD/.nix-npm"
+    export PATH="$NPM_CONFIG_PREFIX/bin:$PATH"
+
+    # Install openspec on first entry
+    if ! command -v openspec >/dev/null 2>&1; then
+      echo "Installing @fission-ai/openspec..."
+      npm install -g @fission-ai/openspec@latest
+    fi
   '';
 }
