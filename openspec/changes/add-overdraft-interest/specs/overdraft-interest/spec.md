@@ -14,9 +14,18 @@ The system MUST define an outbound port `OverdraftInterestStrategy` in the `port
 - **WHEN** the bean wiring in `config/` is replaced by a different implementation
 - **THEN** no feature-package code requires modification
 
+### Requirement: `LedgerHistoryPort` for streaming reads
+
+The system MUST define an outbound port `LedgerHistoryPort.stream(AccountId accountId, LocalDate periodStart, LocalDate periodEnd): Stream<LedgerEntry>` returning a closeable streaming cursor over ledger entries in the period. The implementation MUST NOT materialize the entire result set in memory.
+
+#### Scenario: Stream is closeable
+
+- **WHEN** the caller uses try-with-resources around the returned `Stream`
+- **THEN** the underlying database cursor is closed when the try block exits, even on exception
+
 ### Requirement: Flat 10% APR implementation
 
-The v1 implementation `FlatRateOverdraftInterestStrategy` MUST be constructed with a single configuration value `rate` (default `0.10`, i.e. 10% APR) and MUST compute interest using an act/365 day-count convention. For each day in `[periodStart, periodEnd]`, the strategy MUST compute the account's end-of-day balance by replaying the ledger up to that day's last `seqNo`. When the end-of-day balance is negative, the strategy MUST accrue `|balance| * rate / 365` for that day. The sum across days MUST be rounded half-up to the currency's minor-unit precision before returning.
+The v1 implementation `FlatRateOverdraftInterestStrategy` MUST be constructed with a single configuration value `rate` (default `0.10`, i.e. 10% APR) and MUST compute interest using an act/365 day-count convention. For each day in `[periodStart, periodEnd]`, the strategy MUST compute the account's end-of-day balance by replaying the ledger up to that day's last `seqNo`. When the end-of-day balance is negative, the strategy MUST accrue `|balance| * rate / 365` for that day. The sum across days MUST be rounded half-up to the currency's minor-unit precision ONCE at the end, not per day.
 
 #### Scenario: Single day overdrawn
 
@@ -35,7 +44,7 @@ The v1 implementation `FlatRateOverdraftInterestStrategy` MUST be constructed wi
 
 ### Requirement: Monthly posting on the 1st at 00:05 UTC
 
-The system MUST run an `@Scheduled` job with cron expression `0 5 0 1 * *` and zone `UTC` that, for every account with any overdraft activity during the prior calendar month, invokes the `OverdraftInterestStrategy` for the period `[YYYY-MM-01, YYYY-MM-lastDay]` (UTC) and posts the returned amount as an `INTEREST` ledger entry with negative `signedAmountMinor` (i.e., the row's `type` discriminator is `INTEREST`; the sign is what makes it debt-increasing). The CHECK constraint carve-out in design D3 admits interest insertions that push the balance below `-effectiveOverdraftLimitMinor`.
+The system MUST run an `@Scheduled` job with cron expression `0 5 0 1 * *` and zone `UTC` that, for every account with any overdraft activity during the prior calendar month, invokes the `OverdraftInterestStrategy` for the period `[YYYY-MM-01, YYYY-MM-lastDay]` (UTC) and posts the returned amount as an `INTEREST` ledger entry with negative `signedAmountMinor`. The row's `type` discriminator MUST be `INTEREST` (NOT `DEBIT`); the sign on `signedAmountMinor` makes it debt-increasing. The CHECK constraint carve-out from `add-credit-account` admits insertions that push the balance below `-effectiveOverdraftLimitMinor`.
 
 #### Scenario: Job fires monthly
 
@@ -49,7 +58,7 @@ The system MUST run an `@Scheduled` job with cron expression `0 5 0 1 * *` and z
 
 ### Requirement: Interest-entry idempotency
 
-The system MUST set the `idempotencyKey` on each `INTEREST` ledger row to the value `interest:<accountId>:<YYYY-MM>` where the year and month identify the **period** being charged (i.e., the month that just ended). This makes the monthly job safe to rerun: a second invocation MUST fail the `UNIQUE(account_id, idempotency_key)` constraint and the application MUST treat the conflict as success (no-op).
+The system MUST set the `idempotencyKey` on each `INTEREST` ledger row to `"interest:<accountId>:<YYYY-MM>"` where the year and month identify the **period** being charged. This makes the monthly job safe to rerun: a second invocation MUST fail the `UNIQUE(account_id, idempotency_key)` constraint and the application MUST treat the conflict as success (no-op), logged at `INFO`.
 
 #### Scenario: Job rerun is a no-op
 
@@ -58,25 +67,25 @@ The system MUST set the `idempotencyKey` on each `INTEREST` ledger row to the va
 
 ### Requirement: `INTEREST` entry type and event
 
-The system MUST recognize `INTEREST` as a valid value of `ledger_entry.type`. Every successful `INTEREST` insert MUST enqueue an `account.interest_charged` event in the outbox whose payload includes `seqNo` (the ledger row's per-account ledger-chain sequence), `entryId`, `period: {from, to}` (as `LocalDate`s), `amountMinor`, `currency`, `balanceAfterMinor`, `apr` (decimal fraction, e.g. `0.10` for 10% APR — NOT a percentage), and `dayCount` (string, e.g. `"ACT/365"`).
+Every successful `INTEREST` insert MUST enqueue an `account.interest_charged` event in the outbox whose payload includes `seqNo` (the ledger row's per-account ledger-chain sequence), `entryId`, `period: {from, to}` (as `LocalDate`s), `amountMinor`, `currency`, `balanceAfterMinor`, `apr` (decimal fraction, e.g. `0.10` for 10% APR — NOT a percentage), and `dayCount` (string, e.g. `"ACT/365"`).
 
 #### Scenario: Event emitted on interest posting
 
 - **WHEN** an `INTEREST` row is inserted with `amountMinor=27` for period `2026-06`
-- **THEN** an `account.interest_charged` event is enqueued containing the period bounds, amount, `apr: 0.10`, and `dayCount: "ACT/365"`
+- **THEN** an `account.interest_charged` event is enqueued containing the period bounds, `amount`, `apr: 0.10`, and `dayCount: "ACT/365"`
 
 ### Requirement: FROZEN accounts accrue and are charged
 
-The system MUST include `FROZEN` accounts in the monthly interest job. Operational freeze does not pause debt accrual.
+The system MUST include `FROZEN` accounts in the monthly interest job. Operational freeze does not pause debt accrual. The `FROZEN`-blocks-debits rule from `add-debit-account` applies only to user-initiated `DEBIT` operations, not to system-generated `INTEREST` entries.
 
 #### Scenario: Frozen account charged
 
 - **WHEN** an account spent the entire prior month in `FROZEN` with a negative balance
-- **THEN** the job posts the corresponding `INTEREST` row; the `FROZEN`-blocks-debits rule only applies to user-initiated `DEBIT` operations, not to system-generated `INTEREST` entries
+- **THEN** the job posts the corresponding `INTEREST` row
 
 ### Requirement: CLOSED accounts excluded
 
-The system MUST exclude accounts in `CLOSED` status from the monthly interest job. Because close requires `balance_minor == 0`, no closed account can legitimately accrue overdraft interest after closure.
+The system MUST exclude accounts in `CLOSED` status from the monthly interest job. Close requires `balance_minor == 0`, so no closed account can legitimately accrue overdraft interest after closure.
 
 #### Scenario: Closed account skipped
 
