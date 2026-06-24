@@ -1,20 +1,80 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  Tech stack: Java 25, Spring Boot 4.1, Gradle (Groovy), Postgres, Pub/Sub.
+  Architecture: vertical slices + pure domain (ADR-0002).
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  ## Every change delivers value
+  A change exists to deliver one concrete, observable thing. That thing is
+  either:
+    a) a user- or operator-visible capability — one REST endpoint, one cron
+       job, one paired toggle (e.g. freeze+unfreeze); OR
+    b) a prerequisite that unblocks a named follow-up feature — a runtime
+       shell, a shared abstraction, a persistence seam, an event bus wiring.
+  Either way, the change must stand alone: independently reviewable, mergeable,
+  and demonstrably useful the moment it lands (a feature an operator can hit,
+  or a capability the next change can build on without further plumbing).
+  Open every proposal with one sentence naming the value it delivers.
+
+  ## "Make the change easy, then make the easy change"
+  When a feature needs infrastructure that does not yet exist (persistence,
+  idempotency, outbox+Pub/Sub, locking, a shared domain primitive), DO NOT
+  bundle the infra into the feature change. Split into a prerequisite chain:
+    1. **Prerequisite change** — introduces the infra (the "make the change
+       easy" step). Ships first as its own PR. Its value is the capability it
+       hands to the next change; its design must name the feature(s) it
+       unblocks so reviewers can judge whether the abstraction fits.
+    2. **Feature change** — adds the user-visible verb on top (the "easy
+       change"). Opened only after the prerequisite is merged. Lists the
+       prerequisite under "Impact > Depends on" with a link to the archived
+       change or merged PR.
+  Never open a feature change whose prerequisites are still in flight; that
+  couples two reviews and defeats the split. If discovery during the feature
+  change reveals missing infra, pause the feature, raise a new prerequisite
+  change, merge it, then resume.
+
+  Reference layout:
+    - openspec/changes/_superseded/add-account-service/ — large pre-split
+      change kept for diffing.
+    - openspec/changes/add-account-scaffold/ — canonical prerequisite change
+      (runtime shell + Helm chart + sanity endpoint) every later feature
+      builds on.
+    - other openspec/changes/add-* — endpoint-per-change feature pattern.
+
+  ## Capability evolution
+  A capability is grown across many changes. Each change's
+  specs/<capability>/spec.md contributes a delta:
+  - ## ADDED Requirements      — net-new
+  - ## MODIFIED Requirements   — extends an earlier requirement's text
+  Prefer ADDED; MODIFY only when literally extending an existing requirement.
+
+  ## Standard artifact structure
+  .openspec.yaml + proposal.md + design.md + tasks.md +
+  specs/<capability>/spec.md per touched capability.
+  Cross-reference earlier changes by relative link instead of duplicating.
+
+rules:
+  proposal:
+    - Open with one sentence naming the value the change delivers.
+    - One change = one user-visible verb OR one prerequisite that unblocks a
+      named follow-up feature. Never both in the same change.
+    - If the feature needs infra that does not yet exist, split: land the
+      prerequisite first, merge it, then open the feature change.
+    - Always include a "Capabilities" section listing new vs modified.
+    - Under "Impact > Depends on", list prior changes this one builds on and
+      link to the archived change or merged PR. Do not open a change whose
+      prerequisites are still unmerged.
+  design:
+    - Reference earlier changes' decisions instead of duplicating rationale.
+    - Always include "Non-Goals" and "Risks / Trade-offs" sections.
+    - Prerequisite changes MUST name the feature(s) they unblock, so the
+      shape of the abstraction can be judged against real callers.
+    - Document alternatives considered for non-obvious decisions.
+  tasks:
+    - Tasks should be completable in under ~2h each.
+    - End with a "Build & verify" section (spotless, checkstyle, test, lint, helm lint).
+    - End with an "OpenSpec finalization" section (status + archive).
+  spec:
+    - Use "## ADDED Requirements" for new, "## MODIFIED Requirements" when extending.
+    - Each Requirement has a SHALL/MUST normative sentence; scenarios use WHEN/THEN.
+    - Cover both happy path and explicit rejection paths with error codes.
