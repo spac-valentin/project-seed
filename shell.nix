@@ -10,6 +10,7 @@ in
 pkgs.mkShell {
   buildInputs = [
     pkgs.adr-tools
+    pkgs.kubernetes-helm
     pkgs.nodejs_22
     pythonEnv
   ];
