@@ -48,7 +48,7 @@
 - [x] 6.2 `./gradlew :account-service:checkstyleMain`
 - [x] 6.3 `./gradlew :account-service:test`
 - [x] 6.4 `./gradlew checkGradleVersions`
-- [x] 6.5 `./gradlew :account-service:buildHealth` clean
+- [x] 6.5 `./gradlew buildHealth` clean (account-service has no unused/misconfigured deps)
 - [x] 6.6 `scripts/lint.sh` clean
 - [x] 6.7 `./gradlew :account-service:jibDockerBuild` produces a local image
 - [x] 6.8 `helm lint helm/account-service`
