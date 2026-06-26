@@ -1,6 +1,6 @@
 ## Why
 
-The scaffold from [add-account-scaffold](../add-account-scaffold/) ships a working Spring Boot service that serves `GET /api/v1/hello`, but it has no business endpoints and no persistence. This change introduces the first real endpoint — `GET /api/v1/accounts` — and drags in everything required to read account rows: Postgres, Flyway, the `account` table, JPA repository, persistence port, error envelope, and the shared `GlobalExceptionHandler`. After this change, an operator can list accounts (initially empty); subsequent changes light up GET-by-id, open, lifecycle, money operations, etc.
+The scaffold from [add-account-scaffold](../add-account-scaffold/) ships a working Spring Boot service that serves `GET /api/v1/hello`, but it has no business endpoints and no persistence. This change introduces the first real endpoint — `GET /api/v1/accounts` — and drags in everything required to read account rows: Postgres, Flyway, the `account` table, JPA repository, persistence port, RFC 9457 Problem Details error handling (per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md)), and the shared `GlobalExceptionHandler`. After this change, an operator can list accounts (initially empty); subsequent changes light up GET-by-id, open, lifecycle, money operations, etc.
 
 ## What Changes
 
@@ -8,7 +8,7 @@ The scaffold from [add-account-scaffold](../add-account-scaffold/) ships a worki
 - New Flyway migration creating the `account` table with the minimal column set this change needs: `id UUID PK`, `customer_id`, `currency CHAR(3)`, `display_name`, `status`, `balance_minor BIGINT`, `overdraft_limit_minor BIGINT`, `next_event_seq BIGINT NOT NULL DEFAULT 1`, `opened_at TIMESTAMPTZ`, `closed_at TIMESTAMPTZ NULL`, `version BIGINT`, `INDEX(customer_id)`. The columns the LIST endpoint doesn't use (balance, overdraft, next_event_seq, etc.) ship now to avoid migration churn in the next 4–5 changes.
 - New `AccountPersistencePort` exposing `list(filters, pageable)`; JPA-backed adapter using Spring Data JPA + `AccountJpaEntity` + MapStruct mapping.
 - New domain entity `Account` (`@Builder(toBuilder=true)`) and enum `AccountStatus { OPEN, FROZEN, CLOSED }`.
-- New error envelope (`ErrorResponse(code, message, details)`) + base `AccountServiceException` + `GlobalExceptionHandler` + initial exception types: `InvalidPageSizeException`, etc. as needed by this endpoint.
+- RFC 9457 Problem Details error handling (`ProblemDetail` via `@ControllerAdvice`, per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md)) + base `AccountServiceException` + `GlobalExceptionHandler` + initial exception types: `InvalidPageSizeException`, etc. as needed by this endpoint.
 - New `libs.versions.toml` aliases: `spring-boot-starter-data-jpa`, `flyway-core`, `postgresql` (driver).
 - Helm chart additions: Postgres datasource config in the ConfigMap (`SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`); credentials wired via `--set` overrides or a referenced Secret (chart values include `database.passwordSecretName`).
 - Local-dev `docker-compose.yml` under `services/account-service/local-dev/` adds Postgres.

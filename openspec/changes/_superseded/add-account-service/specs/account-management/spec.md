@@ -28,21 +28,21 @@ When `openingDeposit` is **present**, the system MUST, in the same database tran
 #### Scenario: Currency not in ISO-4217
 
 - **WHEN** the request body contains `"currency":"XYZ"`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_CURRENCY` and creates no account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-currency` and creates no account
 
 #### Scenario: Negative overdraft limit
 
 - **WHEN** the request body contains `"overdraftLimitMinor": -1`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_OVERDRAFT_LIMIT` and creates no account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-overdraft-limit` and creates no account
 
 #### Scenario: Opening deposit currency mismatch
 
 - **WHEN** the request body has `"currency":"EUR"` and `"openingDeposit":{"amount":"100.00","currency":"USD"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=CURRENCY_MISMATCH` and creates no account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/currency-mismatch` and creates no account
 
 ### Requirement: Get an account
 
-The system SHALL expose `GET /api/v1/accounts/{id}` returning the current account resource including `id`, `customerId`, `currency`, `displayName`, `status`, `balance` (as a `Money` value), `overdraftLimitMinor`, `openedAt`, `closedAt` (nullable), and `version`. Unknown id MUST return `404 Not Found` with `code=ACCOUNT_NOT_FOUND`.
+The system SHALL expose `GET /api/v1/accounts/{id}` returning the current account resource including `id`, `customerId`, `currency`, `displayName`, `status`, `balance` (as a `Money` value), `overdraftLimitMinor`, `openedAt`, `closedAt` (nullable), and `version`. Unknown id MUST return `404 Not Found` with `type=https://api.project-seed.dev/problems/account-not-found`.
 
 #### Scenario: Account exists
 
@@ -52,7 +52,7 @@ The system SHALL expose `GET /api/v1/accounts/{id}` returning the current accoun
 #### Scenario: Account does not exist
 
 - **WHEN** the client requests `GET /api/v1/accounts/{id}` for an unknown id
-- **THEN** the system returns `404 Not Found` with body `{"code":"ACCOUNT_NOT_FOUND", ...}`
+- **THEN** the system returns `404 Not Found` with `Content-Type: application/problem+json` and body `{"type":"https://api.project-seed.dev/problems/account-not-found", ...}`
 
 ### Requirement: List accounts
 
@@ -70,7 +70,7 @@ The system SHALL expose `GET /api/v1/accounts` supporting optional filters `cust
 
 ### Requirement: Freeze account
 
-The system SHALL expose `POST /api/v1/accounts/{id}/freeze` transitioning an `OPEN` account to `FROZEN`. The request body MUST include a `reason` from the enum `{SUSPECTED_FRAUD, COURT_ORDER, KYC_INCOMPLETE, OPERATIONAL, OTHER}`. The endpoint MUST be idempotent on `Idempotency-Key`. While `FROZEN`, credit operations remain permitted; debit operations MUST be rejected with `code=ACCOUNT_FROZEN`.
+The system SHALL expose `POST /api/v1/accounts/{id}/freeze` transitioning an `OPEN` account to `FROZEN`. The request body MUST include a `reason` from the enum `{SUSPECTED_FRAUD, COURT_ORDER, KYC_INCOMPLETE, OPERATIONAL, OTHER}`. The endpoint MUST be idempotent on `Idempotency-Key`. While `FROZEN`, credit operations remain permitted; debit operations MUST be rejected with `type=https://api.project-seed.dev/problems/account-frozen`.
 
 #### Scenario: Freeze open account
 
@@ -85,7 +85,7 @@ The system SHALL expose `POST /api/v1/accounts/{id}/freeze` transitioning an `OP
 #### Scenario: Invalid freeze reason
 
 - **WHEN** the request body has `"reason":"BECAUSE"`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_STATE_TRANSITION` or a field-validation error and does not change status
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-state-transition` or a field-validation error and does not change status
 
 ### Requirement: Unfreeze account
 
@@ -99,11 +99,11 @@ The system SHALL expose `POST /api/v1/accounts/{id}/unfreeze` transitioning a `F
 #### Scenario: Unfreeze open account
 
 - **WHEN** the client posts an unfreeze on an `OPEN` account
-- **THEN** the system returns `409 Conflict` with `code=INVALID_STATE_TRANSITION` and does not modify the account
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/invalid-state-transition` and does not modify the account
 
 ### Requirement: Close account
 
-The system SHALL expose `POST /api/v1/accounts/{id}/close` transitioning an `OPEN` or `FROZEN` account to `CLOSED`. Close MUST succeed only when `balanceMinor == 0`. The endpoint MUST be idempotent on `Idempotency-Key`. `CLOSED` accounts MUST reject all credit and debit operations with `code=ACCOUNT_CLOSED`. Reversal of pre-close entries remains allowed per the ledger capability.
+The system SHALL expose `POST /api/v1/accounts/{id}/close` transitioning an `OPEN` or `FROZEN` account to `CLOSED`. Close MUST succeed only when `balanceMinor == 0`. The endpoint MUST be idempotent on `Idempotency-Key`. `CLOSED` accounts MUST reject all credit and debit operations with `type=https://api.project-seed.dev/problems/account-closed`. Reversal of pre-close entries remains allowed per the ledger capability.
 
 #### Scenario: Close with zero balance
 
@@ -113,18 +113,18 @@ The system SHALL expose `POST /api/v1/accounts/{id}/close` transitioning an `OPE
 #### Scenario: Close with non-zero balance
 
 - **WHEN** the client posts a close on an account with `balanceMinor != 0`
-- **THEN** the system returns `409 Conflict` with `code=NON_ZERO_BALANCE_ON_CLOSE` and does not change status
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/non-zero-balance-on-close` and does not change status
 
 #### Scenario: Close terminal
 
 - **WHEN** the client posts a credit on a `CLOSED` account
-- **THEN** the system returns `409 Conflict` with `code=ACCOUNT_CLOSED`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/account-closed`
 
 ### Requirement: PATCH account
 
 The system SHALL expose `PATCH /api/v1/accounts/{id}` accepting `application/merge-patch+json` (RFC 7396) with the patchable fields `overdraftLimitMinor` and `displayName` only. All other fields are immutable. `null` on a field means "no change"; an empty string for `displayName` MUST be rejected. Lowering `overdraftLimitMinor` below the current overdraft used (i.e., below `|min(0, balanceMinor)|`) MUST be rejected. The endpoint MUST be idempotent on `Idempotency-Key` and emit `account.overdraft_limit_changed` and/or `account.display_name_changed` events on changed fields.
 
-JSON keys other than `overdraftLimitMinor` and `displayName` MUST be rejected with `422 Unprocessable Entity` and `code=UNSUPPORTED_PATCH_FIELDS` — RFC 7396's "ignore unknown" is intentionally overridden in favor of strict banking conservatism.
+JSON keys other than `overdraftLimitMinor` and `displayName` MUST be rejected with `422 Unprocessable Entity` and `type=https://api.project-seed.dev/problems/unsupported-patch-fields` — RFC 7396's "ignore unknown" is intentionally overridden in favor of strict banking conservatism.
 
 A PATCH that does not change any field value (e.g., `displayName` patched to its current value, or all patch fields `null`) MUST still create an idempotency record (so retries return the cached response) but MUST NOT emit any outbox event; the response is `200 OK` with the unchanged resource.
 
@@ -136,7 +136,7 @@ A PATCH that does not change any field value (e.g., `displayName` patched to its
 #### Scenario: Lower overdraft below used amount
 
 - **WHEN** the client patches `{"overdraftLimitMinor": 10000}` on an account whose `balanceMinor` is `-50000`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=OVERDRAFT_LOWER_THAN_USED` and does not change the limit
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/overdraft-lower-than-used` and does not change the limit
 
 #### Scenario: Change display name
 
@@ -146,17 +146,17 @@ A PATCH that does not change any field value (e.g., `displayName` patched to its
 #### Scenario: Empty display name rejected
 
 - **WHEN** the client patches `{"displayName":""}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_DISPLAY_NAME`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-display-name`
 
 #### Scenario: Immutable field ignored
 
 - **WHEN** the client patches `{"currency":"USD"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=UNSUPPORTED_PATCH_FIELDS` and does not modify the currency
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/unsupported-patch-fields` and does not modify the currency
 
 #### Scenario: Unknown PATCH field rejected
 
 - **WHEN** the client patches `{"displayName":"X","foo":"bar"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=UNSUPPORTED_PATCH_FIELDS` and does not modify the account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/unsupported-patch-fields` and does not modify the account
 
 #### Scenario: No-op PATCH still idempotent, no event
 
@@ -170,7 +170,7 @@ The system MUST treat an account's `currency` as set-once at open and immutable 
 #### Scenario: Currency-mismatched credit
 
 - **WHEN** the client posts `POST /accounts/{id}/credit` with `Money(amount,currency=USD)` on a `EUR` account
-- **THEN** the system returns `422 Unprocessable Entity` with `code=CURRENCY_MISMATCH` and writes no ledger row
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/currency-mismatch` and writes no ledger row
 
 ### Requirement: Valid lifecycle transitions only
 
@@ -179,18 +179,18 @@ The system MUST permit only the transitions `OPEN ⇄ FROZEN`, `OPEN → CLOSED`
 #### Scenario: Reopen attempt rejected
 
 - **WHEN** the client posts an unfreeze on a `CLOSED` account
-- **THEN** the system returns `409 Conflict` with `code=INVALID_STATE_TRANSITION`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/invalid-state-transition`
 
 ### Requirement: Concurrency lock for mutations
 
-The system MUST execute every mutating operation (open's first ledger insert if any, freeze, unfreeze, close, PATCH, credit, debit, reversal) inside a single database transaction that acquires a pessimistic row lock on the target account row (`SELECT … FOR UPDATE`) before reading the current state and before writing. `lock_timeout` MUST be configured to a finite value (default `5s`); on timeout the system MUST return `503 Service Unavailable` with `code=RESOURCE_BUSY` and the response MUST include a `Retry-After: 1` header (value in seconds).
+The system MUST execute every mutating operation (open's first ledger insert if any, freeze, unfreeze, close, PATCH, credit, debit, reversal) inside a single database transaction that acquires a pessimistic row lock on the target account row (`SELECT … FOR UPDATE`) before reading the current state and before writing. `lock_timeout` MUST be configured to a finite value (default `5s`); on timeout the system MUST return `503 Service Unavailable` with `type=https://api.project-seed.dev/problems/resource-busy` and the response MUST include a `Retry-After: 1` header (value in seconds).
 
 #### Scenario: Concurrent debits race
 
 - **WHEN** two clients submit a debit for the full balance of the same account at the same instant
-- **THEN** exactly one debit succeeds and the other is rejected with `code=INSUFFICIENT_FUNDS`; the ledger contains only one corresponding entry
+- **THEN** exactly one debit succeeds and the other is rejected with `type=https://api.project-seed.dev/problems/insufficient-funds`; the ledger contains only one corresponding entry
 
 #### Scenario: Lock timeout
 
 - **WHEN** an operation cannot acquire the row lock within `lock_timeout`
-- **THEN** the system returns `503 Service Unavailable` with `code=RESOURCE_BUSY`, includes a `Retry-After: 1` header, and writes no rows
+- **THEN** the system returns `503 Service Unavailable` with `type=https://api.project-seed.dev/problems/resource-busy`, includes a `Retry-After: 1` header, and writes no rows

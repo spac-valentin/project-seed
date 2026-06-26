@@ -1,6 +1,6 @@
 ## Context
 
-`project-seed` is a Spring Boot 4.1 / Java 25 mono-repo with no production services yet. The architectural conventions ([ADR-0002](../../../docs/adr/0002-pragmatic-vertical-slice-architecture.md), [CODING.md](../../../docs/conventions/CODING.md)) prescribe vertical-slice services with a framework-free domain, outbound port interfaces, MapStruct for DTO mapping, and a strict separation of concerns enforced by ArchUnit. `account-service` is the first service in this style. Because every later financial capability (payments, cards, statements, fraud, accounting) will read from or write into this service's contract — its REST surface, event schema, and ledger semantics — the design must be conservative, auditable, and replayable from day one. The decisions below were captured during a guided `/opsx:explore` session; deferred concerns and future-work mental notes live in [openspec/notes/account-service-deferred.md](../../notes/account-service-deferred.md).
+`project-seed` is a Spring Boot 4.1 / Java 25 mono-repo with no production services yet. The architectural conventions ([ADR-0002](../../../../docs/adr/0002-pragmatic-vertical-slice-architecture.md), [.claude/rules/](../../../../.claude/rules/)) prescribe vertical-slice services with a framework-free domain, outbound port interfaces, MapStruct for DTO mapping, and a strict separation of concerns enforced by ArchUnit. `account-service` is the first service in this style. Because every later financial capability (payments, cards, statements, fraud, accounting) will read from or write into this service's contract — its REST surface, event schema, and ledger semantics — the design must be conservative, auditable, and replayable from day one. The decisions below were captured during a guided `/opsx:explore` session; deferred concerns and future-work mental notes live in [openspec/notes/account-service-deferred.md](../../notes/account-service-deferred.md).
 
 ## Goals / Non-Goals
 
@@ -11,7 +11,7 @@
 - Per-account total ordering of ledger entries and outbound events.
 - A clean audit trail by construction (append-only ledger, `correlation_id` for reversals, actor recorded on every entry).
 - Operational hygiene from day one: transactional outbox, DLQ, nightly reconciliation, metrics, tracing, and bounded resource use (lock and statement timeouts, polling intervals, retention windows).
-- Adherence to project conventions (vertical-slice, pure domain, ports/adapters, MapStruct, records, `@NonNull`, Lombok rules, error envelope, OpenAPI auto-publication).
+- Adherence to project conventions (vertical-slice, pure domain, ports/adapters, MapStruct, records, `@NonNull`, Lombok rules, RFC 9457 Problem Details error handling per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md), OpenAPI auto-publication).
 
 **Non-Goals**
 
@@ -89,8 +89,8 @@ Account currency is set at open and validated against `java.util.Currency.getIns
 - States: `IN_FLIGHT` while processing, `COMPLETED` once a response is recorded.
 - Replay semantics:
   - Same key + same canonical request hash + `COMPLETED` → return cached response (same status, body, headers minus `Idempotency-Key`).
-  - Same key + same hash + `IN_FLIGHT` → `409 Conflict` with code `IDEMPOTENCY_KEY_CONFLICT` (in-flight variant).
-  - Same key + different hash → `422 Unprocessable Entity` with `IDEMPOTENCY_KEY_CONFLICT`.
+  - Same key + same hash + `IN_FLIGHT` → `409 Conflict` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` (in-flight variant).
+  - Same key + different hash → `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`.
 - Ledger-level backstop: `UNIQUE (account_id, idempotency_key)` on `ledger_entry` (partial, NULL allowed for system-generated entries other than the interest job, which uses its own deterministic key).
 - Hourly `@Scheduled` cleanup deletes records past `expires_at`.
 
@@ -150,7 +150,7 @@ Additional columns introduced by D3 and D10:
 
 ### D12. Pagination — cursor for ledger endpoints, `Pageable` everywhere else
 
-Statement / ledger-entry endpoints use opaque base64 cursors encoding the last returned `seq_no`. `GET /accounts/{id}/entries?cursor=...&limit=50` (max 200). All other list endpoints (e.g., list accounts) use Spring `Pageable` per [CODING.md § Pagination](../../../docs/conventions/CODING.md#pagination).
+Statement / ledger-entry endpoints use opaque base64 cursors encoding the last returned `seq_no`. `GET /accounts/{id}/entries?cursor=...&limit=50` (max 200). All other list endpoints (e.g., list accounts) use Spring `Pageable` per [.claude/rules/controllers.md](../../../../.claude/rules/controllers.md).
 
 **ADR.** Author a new ADR (`adr-new "Cursor pagination for ledger endpoints"`) documenting this carve-out before merge. Reason: page-number pagination on an append-only stream produces duplicates and skips for any client reading more than one page under write load.
 

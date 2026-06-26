@@ -1,11 +1,8 @@
 ---
 description: Pub/Sub messaging adapter rules for messaging/ packages
-globs:
+paths:
   - "**/messaging/**/*.java"
-alwaysApply: false
 ---
-
-Source: [AGENTS.md § Common Tasks](../../AGENTS.md#common-tasks)
 
 - `messaging/` holds Pub/Sub publishers and subscribers implementing the `port/` outbound interfaces (e.g. `OrderEventPublisher`).
 - Publishers: define the outbound port in `port/` first, then implement the adapter here using Spring Cloud GCP Pub/Sub. Services call the port — they must not know about Pub/Sub directly.

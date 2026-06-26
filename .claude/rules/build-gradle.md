@@ -1,12 +1,9 @@
 ---
 description: Gradle build file and dependency version catalog rules
-globs:
+paths:
   - "**/build.gradle"
   - "**/libs.versions.toml"
-alwaysApply: false
 ---
-
-Source: [AGENTS.md § Dependency Management](../../AGENTS.md#dependency-management), [docs/conventions/CODING.md § Dependencies](../../docs/conventions/CODING.md#dependencies)
 
 - **Never hardcode a version in `build.gradle`** — no `group:artifact:version` strings, no `version "1.2.3"` blocks. Blocked by `./gradlew checkGradleVersions` (run by `scripts/lint.sh`).
 - Add the alias to `gradle/libs.versions.toml` first (`[versions]`, `[libraries]`, `[bundles]`), then reference as `libs.<alias>` or `libs.bundles.<name>`.

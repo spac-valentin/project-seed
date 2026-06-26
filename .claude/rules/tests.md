@@ -1,11 +1,8 @@
 ---
 description: Test classification, structure, and library conventions
-globs:
+paths:
   - "**/src/test/**/*.java"
-alwaysApply: false
 ---
-
-Source: [docs/conventions/CODING.md § Testing](../../docs/conventions/CODING.md#testing), [AGENTS.md § Testing Strategy](../../AGENTS.md#testing-strategy)
 
 ## Libraries
 

@@ -15,7 +15,7 @@
 - [ ] 2.5 `RequestCanonicalizer` bean: dedicated Jackson `ObjectMapper` per design D1
 - [ ] 2.6 `IdempotencyGuard` service: canonicalize → SHA-256 → query record → return `{NEW | REPLAY(cachedResponse) | CONFLICT_BODY | IN_FLIGHT}`
 - [ ] 2.7 AOP aspect (or explicit wrap helper) applies the guard at the controller boundary
-- [ ] 2.8 Map idempotency errors via `GlobalExceptionHandler`: missing/empty → 400, body mismatch → 422, in-flight → 409, all `code=IDEMPOTENCY_KEY_CONFLICT`
+- [ ] 2.8 Map idempotency errors via `GlobalExceptionHandler`: missing/empty → 400, body mismatch → 422, in-flight → 409, all `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 - [ ] 2.9 `IdempotencyCleanupJob` `@Scheduled` hourly, batched 1000 rows/iter; emits `idempotency.cleanup.purged.count`; samples `idempotency.expired.backlog.gauge`; WARN log if > threshold for two consecutive runs
 - [ ] 2.10 `idempotency.replay.count` counter with `endpoint` tag
 - [ ] 2.11 Unit tests for `RequestCanonicalizer`: same content different key order → identical hash; numeric scale preserved; explicit null vs missing differ

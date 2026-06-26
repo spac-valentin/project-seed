@@ -17,7 +17,7 @@ The system SHALL expose `POST /api/v1/accounts/{id}/freeze` transitioning an `OP
 #### Scenario: Freeze when already frozen (different key)
 
 - **WHEN** the client posts a freeze on a `FROZEN` account with a different `Idempotency-Key`
-- **THEN** the system returns `409 Conflict` with `code=INVALID_STATE_TRANSITION`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/invalid-state-transition`
 
 #### Scenario: Invalid freeze reason
 
@@ -36,7 +36,7 @@ The system SHALL expose `POST /api/v1/accounts/{id}/unfreeze` transitioning a `F
 #### Scenario: Unfreeze open account
 
 - **WHEN** the client posts an unfreeze on an `OPEN` account
-- **THEN** the system returns `409 Conflict` with `code=INVALID_STATE_TRANSITION` and does not modify the account
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/invalid-state-transition` and does not modify the account
 
 ## MODIFIED Requirements
 

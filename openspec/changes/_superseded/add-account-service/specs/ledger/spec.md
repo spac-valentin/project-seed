@@ -39,7 +39,7 @@ The system SHALL update `account.balanceMinor` to equal `balanceAfterMinor` of t
 
 ### Requirement: Credit operation
 
-The system SHALL expose `POST /api/v1/accounts/{id}/credit` accepting `{amount: Money, reason?: string}`. On success it MUST insert a `CREDIT` ledger row with `signedAmountMinor = +amount`, update the cached balance, and enqueue an `account.credited` event in the outbox — all in one transaction. Credit MUST succeed on `OPEN` and `FROZEN` accounts. Credit on `CLOSED` accounts MUST be rejected with `code=ACCOUNT_CLOSED`. `amount` MUST be strictly positive; non-positive amounts MUST be rejected with `code=INVALID_AMOUNT`. `amount.currency` MUST equal the account's currency; otherwise `code=CURRENCY_MISMATCH`. `amount.amount` MUST decimal-scale equal `currency.getDefaultFractionDigits()`; otherwise `code=INVALID_AMOUNT`. The endpoint MUST require an `Idempotency-Key` header.
+The system SHALL expose `POST /api/v1/accounts/{id}/credit` accepting `{amount: Money, reason?: string}`. On success it MUST insert a `CREDIT` ledger row with `signedAmountMinor = +amount`, update the cached balance, and enqueue an `account.credited` event in the outbox — all in one transaction. Credit MUST succeed on `OPEN` and `FROZEN` accounts. Credit on `CLOSED` accounts MUST be rejected with `type=https://api.project-seed.dev/problems/account-closed`. `amount` MUST be strictly positive; non-positive amounts MUST be rejected with `type=https://api.project-seed.dev/problems/invalid-amount`. `amount.currency` MUST equal the account's currency; otherwise `type=https://api.project-seed.dev/problems/currency-mismatch`. `amount.amount` MUST decimal-scale equal `currency.getDefaultFractionDigits()`; otherwise `type=https://api.project-seed.dev/problems/invalid-amount`. The endpoint MUST require an `Idempotency-Key` header.
 
 #### Scenario: Credit on open account
 
@@ -54,21 +54,21 @@ The system SHALL expose `POST /api/v1/accounts/{id}/credit` accepting `{amount: 
 #### Scenario: Credit on closed account rejected
 
 - **WHEN** the client credits a `CLOSED` account
-- **THEN** the system returns `409 Conflict` with `code=ACCOUNT_CLOSED` and writes no rows
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/account-closed` and writes no rows
 
 #### Scenario: Non-positive credit amount
 
 - **WHEN** the client credits `{"amount":"0.00","currency":"EUR"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_AMOUNT`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-amount`
 
 #### Scenario: Wrong decimal scale
 
 - **WHEN** the client credits `{"amount":"100.123","currency":"EUR"}` (EUR uses 2 fraction digits)
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_AMOUNT`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-amount`
 
 ### Requirement: Debit operation
 
-The system SHALL expose `POST /api/v1/accounts/{id}/debit` with the same shape and validation as credit, but inserting a `DEBIT` row with `signedAmountMinor = -amount`. Debit MUST succeed only when `balanceAfterMinor >= -overdraftLimitMinor`; otherwise the system MUST return `409 Conflict` with `code=INSUFFICIENT_FUNDS` and write no rows. Debit MUST be rejected on `FROZEN` accounts with `code=ACCOUNT_FROZEN` and on `CLOSED` accounts with `code=ACCOUNT_CLOSED`.
+The system SHALL expose `POST /api/v1/accounts/{id}/debit` with the same shape and validation as credit, but inserting a `DEBIT` row with `signedAmountMinor = -amount`. Debit MUST succeed only when `balanceAfterMinor >= -overdraftLimitMinor`; otherwise the system MUST return `409 Conflict` with `type=https://api.project-seed.dev/problems/insufficient-funds` and write no rows. Debit MUST be rejected on `FROZEN` accounts with `type=https://api.project-seed.dev/problems/account-frozen` and on `CLOSED` accounts with `type=https://api.project-seed.dev/problems/account-closed`.
 
 #### Scenario: Debit within balance
 
@@ -83,16 +83,16 @@ The system SHALL expose `POST /api/v1/accounts/{id}/debit` with the same shape a
 #### Scenario: Debit exceeding overdraft
 
 - **WHEN** the client debits `200.00 EUR` from an account with balance `0` and `overdraftLimitMinor=10000`
-- **THEN** the system returns `409 Conflict` with `code=INSUFFICIENT_FUNDS` and writes no rows
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/insufficient-funds` and writes no rows
 
 #### Scenario: Debit on frozen account
 
 - **WHEN** the client debits a `FROZEN` account
-- **THEN** the system returns `409 Conflict` with `code=ACCOUNT_FROZEN`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/account-frozen`
 
 ### Requirement: Reversal operation
 
-The system SHALL expose `POST /api/v1/accounts/{id}/reversal` accepting `{originalEntryId, reason}`. On success it MUST insert a new ledger row of `type=REVERSAL` with `signedAmountMinor = -original.signedAmountMinor`, `correlationId = original.id`, update the cached balance, and enqueue an `account.reversed` event. The endpoint MUST be idempotent on `Idempotency-Key`. `correlationId` MUST be UNIQUE across rows where `type=REVERSAL`, preventing a second reversal of the same original. Reversing a `REVERSAL` MUST be rejected at the application layer with `code=ALREADY_REVERSED`. If two distinct reversal requests (different `Idempotency-Key` values) target the same `originalEntryId`, the second insert MUST fail the `UNIQUE (correlation_id) WHERE type=REVERSAL` constraint; the application MUST map the resulting database error to `409 Conflict` with `code=ALREADY_REVERSED` — the same code returned by the application-layer guard, so callers see consistent error semantics regardless of which layer caught the duplicate. A reversal that would push `balanceAfterMinor` below `-overdraftLimitMinor` MUST still succeed (corrections win over limits) and MUST additionally enqueue a `account.reversal_overdraft_breach` warning event. When the target account is in `CLOSED` status, the reversal MUST still succeed; the account MUST remain `CLOSED` (no status transition), and if the resulting `balanceAfterMinor` is non-zero the system MUST additionally enqueue an `account.closed_with_residual` event.
+The system SHALL expose `POST /api/v1/accounts/{id}/reversal` accepting `{originalEntryId, reason}`. On success it MUST insert a new ledger row of `type=REVERSAL` with `signedAmountMinor = -original.signedAmountMinor`, `correlationId = original.id`, update the cached balance, and enqueue an `account.reversed` event. The endpoint MUST be idempotent on `Idempotency-Key`. `correlationId` MUST be UNIQUE across rows where `type=REVERSAL`, preventing a second reversal of the same original. Reversing a `REVERSAL` MUST be rejected at the application layer with `type=https://api.project-seed.dev/problems/already-reversed`. If two distinct reversal requests (different `Idempotency-Key` values) target the same `originalEntryId`, the second insert MUST fail the `UNIQUE (correlation_id) WHERE type=REVERSAL` constraint; the application MUST map the resulting database error to `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed` — the same code returned by the application-layer guard, so callers see consistent error semantics regardless of which layer caught the duplicate. A reversal that would push `balanceAfterMinor` below `-overdraftLimitMinor` MUST still succeed (corrections win over limits) and MUST additionally enqueue a `account.reversal_overdraft_breach` warning event. When the target account is in `CLOSED` status, the reversal MUST still succeed; the account MUST remain `CLOSED` (no status transition), and if the resulting `balanceAfterMinor` is non-zero the system MUST additionally enqueue an `account.closed_with_residual` event.
 
 #### Scenario: Reversal of a credit
 
@@ -102,12 +102,12 @@ The system SHALL expose `POST /api/v1/accounts/{id}/reversal` accepting `{origin
 #### Scenario: Double reversal rejected
 
 - **WHEN** the client reverses an entry that already has a reversal pointing to it
-- **THEN** the system returns `409 Conflict` with `code=ALREADY_REVERSED`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed`
 
 #### Scenario: Reversal of a reversal rejected
 
 - **WHEN** the client posts a reversal whose `originalEntryId` points to a row whose `type=REVERSAL`
-- **THEN** the system returns `409 Conflict` with `code=ALREADY_REVERSED`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed`
 
 #### Scenario: Reversal breaches overdraft
 
@@ -152,12 +152,12 @@ The `cursor` value encodes **only** `{seq: <long>}` — filters (`type`, `from`,
 
 ### Requirement: Service-level per-operation caps
 
-The system MUST enforce configurable per-operation maximums `account-service.limits.max-single-credit-minor` and `max-single-debit-minor`. Requests whose `amount.minorUnits` exceeds the relevant cap MUST be rejected with `code=OVER_LIMIT`.
+The system MUST enforce configurable per-operation maximums `account-service.limits.max-single-credit-minor` and `max-single-debit-minor`. Requests whose `amount.minorUnits` exceeds the relevant cap MUST be rejected with `type=https://api.project-seed.dev/problems/over-limit`.
 
 #### Scenario: Credit over cap
 
 - **WHEN** the configured `max-single-credit-minor=100000000` and the client credits `200000000`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=OVER_LIMIT` and writes no rows
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/over-limit` and writes no rows
 
 ### Requirement: Ledger reflects upstream actor
 

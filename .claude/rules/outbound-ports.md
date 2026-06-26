@@ -1,11 +1,8 @@
 ---
 description: Outbound port interface rules for port/ packages
-globs:
+paths:
   - "**/port/**/*.java"
-alwaysApply: false
 ---
-
-Source: [AGENTS.md § Architecture](../../AGENTS.md#architecture--vertical-slices-with-pure-domain), [docs/conventions/CONVENTIONS.md § Architectural rules](../../docs/conventions/CONVENTIONS.md#architectural-rules-at-a-glance)
 
 - `port/` holds outbound interfaces only (repository, gateway, publisher contracts) — external dependencies the domain/services need.
 - All classes in `port/` **must** end with the suffix `Port` (ArchUnit-enforced), e.g. `OrderPersistencePort`, `OrderEventPublisher` → rename to end in `Port`.

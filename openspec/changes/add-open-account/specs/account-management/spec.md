@@ -6,7 +6,7 @@ The system SHALL expose `POST /api/v1/accounts` that creates a new account in st
 
 The system MUST emit `account.opened` (with `aggregateSeqNo=1`) to the outbox in the same database transaction as the account row insert.
 
-In this change, `openingDeposit` is **stub-rejected**: if present in the request, the system MUST return `400 Bad Request` with `code=OPENING_DEPOSIT_NOT_YET_SUPPORTED`. Full handling lands in [add-credit-account](../../../add-credit-account/), which extends this requirement to post a CREDIT ledger entry and emit `account.credited` alongside `account.opened`.
+In this change, `openingDeposit` is **stub-rejected**: if present in the request, the system MUST return `400 Bad Request` with `type=https://api.project-seed.dev/problems/opening-deposit-not-yet-supported`. Full handling lands in [add-credit-account](../../../add-credit-account/), which extends this requirement to post a CREDIT ledger entry and emit `account.credited` alongside `account.opened`.
 
 #### Scenario: Minimal valid open request
 
@@ -16,17 +16,17 @@ In this change, `openingDeposit` is **stub-rejected**: if present in the request
 #### Scenario: Currency not in ISO-4217
 
 - **WHEN** the request body contains `"currency":"XYZ"`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_CURRENCY` and creates no account, no event
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-currency` and creates no account, no event
 
 #### Scenario: Negative overdraft limit
 
 - **WHEN** the request body contains `"overdraftLimitMinor": -1`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_OVERDRAFT_LIMIT` and creates no account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-overdraft-limit` and creates no account
 
 #### Scenario: Opening deposit stub-rejected
 
 - **WHEN** the request body contains a non-null `openingDeposit`
-- **THEN** the system returns `400 Bad Request` with `code=OPENING_DEPOSIT_NOT_YET_SUPPORTED` and creates no account
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/opening-deposit-not-yet-supported` and creates no account
 
 #### Scenario: Missing X-Principal
 
@@ -35,12 +35,12 @@ In this change, `openingDeposit` is **stub-rejected**: if present in the request
 
 ### Requirement: Concurrency lock for mutations
 
-The system MUST execute every mutating operation (this change introduces open; subsequent changes add freeze, unfreeze, close, PATCH, credit, debit, reversal) inside a single database transaction that acquires a pessimistic row lock on the target `account` row (`SELECT … FOR UPDATE`, or the equivalent at-insert lock for open) and reads + increments `next_event_seq` atomically. `lock_timeout` MUST be configured to a finite value (default `5s`); on timeout the system MUST return `503 Service Unavailable` with `code=RESOURCE_BUSY` and the response MUST include a `Retry-After: 1` header (value in seconds).
+The system MUST execute every mutating operation (this change introduces open; subsequent changes add freeze, unfreeze, close, PATCH, credit, debit, reversal) inside a single database transaction that acquires a pessimistic row lock on the target `account` row (`SELECT … FOR UPDATE`, or the equivalent at-insert lock for open) and reads + increments `next_event_seq` atomically. `lock_timeout` MUST be configured to a finite value (default `5s`); on timeout the system MUST return `503 Service Unavailable` with `type=https://api.project-seed.dev/problems/resource-busy` and the response MUST include a `Retry-After: 1` header (value in seconds).
 
 #### Scenario: Lock timeout
 
 - **WHEN** an operation cannot acquire the row lock within `lock_timeout`
-- **THEN** the system returns `503 Service Unavailable` with `code=RESOURCE_BUSY`, includes a `Retry-After: 1` header, and writes no rows
+- **THEN** the system returns `503 Service Unavailable` with `type=https://api.project-seed.dev/problems/resource-busy`, includes a `Retry-After: 1` header, and writes no rows
 
 ### Requirement: Valid lifecycle transitions (initial seed)
 

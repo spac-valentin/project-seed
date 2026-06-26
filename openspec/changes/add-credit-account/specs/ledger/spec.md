@@ -41,7 +41,7 @@ The system SHALL update `account.balanceMinor` to equal `balanceAfterMinor` of t
 
 The system SHALL expose `POST /api/v1/accounts/{id}/credit` accepting `{amount: Money, reason?: string}`. The endpoint requires `Idempotency-Key` and `X-Principal`. On success it MUST insert a `CREDIT` ledger row with `signedAmountMinor = +amount`, update the cached balance, and enqueue an `account.credited` event in the outbox — all in one transaction.
 
-Credit MUST succeed on `OPEN` and `FROZEN` accounts. Credit on `CLOSED` accounts MUST be rejected with `409 Conflict` and `code=ACCOUNT_CLOSED`. `amount` MUST be strictly positive; non-positive amounts → `422 INVALID_AMOUNT`. `amount.currency` MUST equal the account's currency; otherwise `422 CURRENCY_MISMATCH`. `amount.amount` MUST have decimal scale equal to `currency.getDefaultFractionDigits()`; otherwise `422 INVALID_AMOUNT`. The amount MUST NOT exceed `account-service.limits.max-single-credit-minor`; otherwise `422 OVER_LIMIT`.
+Credit MUST succeed on `OPEN` and `FROZEN` accounts. Credit on `CLOSED` accounts MUST be rejected with `409 Conflict` and `type=https://api.project-seed.dev/problems/account-closed`. `amount` MUST be strictly positive; non-positive amounts → `422 INVALID_AMOUNT`. `amount.currency` MUST equal the account's currency; otherwise `422 CURRENCY_MISMATCH`. `amount.amount` MUST have decimal scale equal to `currency.getDefaultFractionDigits()`; otherwise `422 INVALID_AMOUNT`. The amount MUST NOT exceed `account-service.limits.max-single-credit-minor`; otherwise `422 OVER_LIMIT`.
 
 #### Scenario: Credit on open account
 
@@ -56,27 +56,27 @@ Credit MUST succeed on `OPEN` and `FROZEN` accounts. Credit on `CLOSED` accounts
 #### Scenario: Credit on closed account rejected
 
 - **WHEN** the client credits a `CLOSED` account
-- **THEN** the system returns `409 Conflict` with `code=ACCOUNT_CLOSED` and writes no rows
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/account-closed` and writes no rows
 
 #### Scenario: Non-positive credit amount
 
 - **WHEN** the client credits `{"amount":"0.00","currency":"EUR"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_AMOUNT`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-amount`
 
 #### Scenario: Wrong decimal scale
 
 - **WHEN** the client credits `{"amount":"100.123","currency":"EUR"}` (EUR uses 2 fraction digits)
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_AMOUNT`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-amount`
 
 #### Scenario: Credit currency mismatch
 
 - **WHEN** the client posts `{"amount":{"amount":"50.00","currency":"USD"}}` to a `EUR` account
-- **THEN** the system returns `422 Unprocessable Entity` with `code=CURRENCY_MISMATCH`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/currency-mismatch`
 
 #### Scenario: Credit over cap
 
 - **WHEN** the configured `max-single-credit-minor=100000000` and the client credits `200000000`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=OVER_LIMIT` and writes no rows
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/over-limit` and writes no rows
 
 ### Requirement: Ledger reflects upstream actor
 

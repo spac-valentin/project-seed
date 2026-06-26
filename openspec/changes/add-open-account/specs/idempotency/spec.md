@@ -2,17 +2,17 @@
 
 ### Requirement: `Idempotency-Key` required on mutations
 
-The system MUST require an `Idempotency-Key` header on every mutating endpoint introduced by this change and every subsequent change (open, freeze, unfreeze, close, PATCH, credit, debit, reversal). The value MUST be a non-empty string of at most `255` characters. Missing or empty values MUST cause a `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT` (variant: missing).
+The system MUST require an `Idempotency-Key` header on every mutating endpoint introduced by this change and every subsequent change (open, freeze, unfreeze, close, PATCH, credit, debit, reversal). The value MUST be a non-empty string of at most `255` characters. Missing or empty values MUST cause a `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` (variant: missing).
 
 #### Scenario: Missing header
 
 - **WHEN** a client posts a mutating request without the `Idempotency-Key` header
-- **THEN** the system returns `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT` and does not write any rows
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` and does not write any rows
 
 #### Scenario: Empty header value
 
 - **WHEN** a client posts with `Idempotency-Key: ` (empty)
-- **THEN** the system returns `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 ### Requirement: Idempotency record storage
 
@@ -62,16 +62,16 @@ The system MUST detect duplicate requests by `(principal, idempotency_key)`. Whe
 
 ### Requirement: Conflict on differing body
 
-When the existing record's `state=COMPLETED` and the new request's `request_hash` differs from the stored hash, the system MUST return `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT`.
+When the existing record's `state=COMPLETED` and the new request's `request_hash` differs from the stored hash, the system MUST return `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`.
 
 #### Scenario: Same key, different body
 
 - **WHEN** the client reuses an idempotency key with a different `customerId`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT` and writes no rows
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` and writes no rows
 
 ### Requirement: In-flight conflict
 
-When the existing record's `state=IN_FLIGHT` and the new request arrives with the same `(principal, idempotency_key)`, the system MUST return `409 Conflict` with `code=IDEMPOTENCY_KEY_CONFLICT`.
+When the existing record's `state=IN_FLIGHT` and the new request arrives with the same `(principal, idempotency_key)`, the system MUST return `409 Conflict` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`.
 
 #### Scenario: Concurrent duplicate
 

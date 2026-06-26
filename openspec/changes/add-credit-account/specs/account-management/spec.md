@@ -31,7 +31,7 @@ The `OPENING_DEPOSIT_NOT_YET_SUPPORTED` stub rejection from `add-open-account` i
 #### Scenario: Opening deposit currency mismatch
 
 - **WHEN** the request has `"currency":"EUR"` and `"openingDeposit":{"amount":"100.00","currency":"USD"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=CURRENCY_MISMATCH` and creates no account and no ledger row
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/currency-mismatch` and creates no account and no ledger row
 
 #### Scenario: Open replay with deposit
 

@@ -62,11 +62,7 @@ ro.vspac.<service>/
 
 ### Architecture Rules (enforced by ArchUnit)
 
-| Rule | Description |
-|------|-------------|
-| **Domain model purity** | `model` package must NOT import Spring, JPA, or any framework classes |
-| **Port direction** | Feature services depend on outbound port interfaces, never on adapter implementations directly |
-| **No framework in model** | Domain model classes must not be annotated with JPA/Spring annotations |
+Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/domain-model.md), [.claude/rules/outbound-ports.md](.claude/rules/outbound-ports.md), and [config/archunit/ConventionArchTest.java.template](config/archunit/ConventionArchTest.java.template).
 
 ### Key Principles
 
@@ -98,7 +94,7 @@ ro.vspac.<service>/
 
 ## Dependency Management
 
-> Rules of engagement: never hardcode a version in `build.gradle`. Add the alias to `gradle/libs.versions.toml`, then reference it as `libs.<alias>`. Hardcoded versions are blocked by `./gradlew checkGradleVersions` (run automatically by `scripts/lint.sh`).
+> Rules of engagement: see [.claude/rules/build-gradle.md](.claude/rules/build-gradle.md).
 
 | Action | Command |
 |--------|---------|
@@ -129,11 +125,11 @@ ro.vspac.<service>/
 
 ## Testing Strategy
 
-Tests live under `src/test/` in each service module. For test libraries, classification, structure, and conventions see [CODING.md § Testing](./docs/conventions/CODING.md#testing).
+Tests live under `src/test/` in each service module. For test libraries, classification, structure, and conventions see [.claude/rules/tests.md](.claude/rules/tests.md).
 
 ## Observability
 
-- **Logging**: SLF4J — see [CODING.md § Logging](./docs/conventions/CODING.md#logging) for conventions.
+- **Logging**: SLF4J — see [.claude/rules/java-general.md](.claude/rules/java-general.md) for conventions.
 - **Metrics**: Micrometer (auto-configured by Spring Boot Actuator).
 
 ---
@@ -147,9 +143,7 @@ Tests live under `src/test/` in each service module. For test libraries, classif
 
 ## Conventions
 
-> Detailed coding conventions are maintained in **[CONVENTIONS.md](./docs/conventions/CONVENTIONS.md)**.
->
-> That file covers: naming conventions, error handling patterns, commit message format, branching strategy, DTO/record usage, dependency injection style, and more.
+> Detailed coding conventions are indexed in **[CONVENTIONS.md](./docs/conventions/CONVENTIONS.md)**. Most of the actual rules — naming, error handling, commit format, branching, DTO/record usage, DI style, and more — live as glob-scoped files in **[.claude/rules/](.claude/rules/)**, which load automatically when you work with a matching file.
 >
 > **Always consult `CONVENTIONS.md` before writing or reviewing code.**
 

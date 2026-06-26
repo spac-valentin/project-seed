@@ -12,7 +12,7 @@ The active v1 scope lives in the corresponding OpenSpec change (to be proposed n
 
 **Status:** TODO, write before implementation lands.
 
-**Why an ADR is warranted.** [CODING.md](../../docs/conventions/CODING.md#pagination) says "Use Spring's `Pageable` in controllers and repositories." The ledger / statement endpoint deliberately diverges:
+**Why an ADR is warranted.** [.claude/rules/controllers.md](../../.claude/rules/controllers.md) says to use Spring's `Pageable` in controllers and repositories. The ledger / statement endpoint deliberately diverges:
 
 - Cursor pagination (opaque cursor encoding the last `seq_no` returned) is required because the ledger grows under the reader's feet. Offset-based pagination on a growing append-only stream produces duplicates and skips for any client reading more than one page.
 - The cursor is anchored on the per-account `seq_no` (a per-aggregate monotonic counter), which gives a stable total order independent of `posted_at` clock ties.

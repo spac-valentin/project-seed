@@ -1,11 +1,8 @@
 ---
 description: Repo-wide Java conventions (naming, immutability, null handling, dates, exceptions, comments, logging, DI)
-globs:
+paths:
   - "**/*.java"
-alwaysApply: false
 ---
-
-Source: [AGENTS.md](../../AGENTS.md), [docs/conventions/CODING.md](../../docs/conventions/CODING.md)
 
 - Use the latest Java language features (sealed types, pattern matching, records, switch expressions) — Java 25.
 - Naming: classes `PascalCase`; methods/variables `camelCase`; constants `UPPER_SNAKE_CASE`; packages `lowercase`.
@@ -30,7 +27,7 @@ Source: [AGENTS.md](../../AGENTS.md), [docs/conventions/CODING.md](../../docs/co
 
 - "Parse, don't validate": define types that make illegal state unrepresentable; validate/parse at the adapter boundary so the domain only sees well-formed types.
 - Prefer unchecked exceptions. Use checked exceptions only when the caller can and should handle the condition.
-- Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base; map to HTTP status in `@ControllerAdvice`/`@ExceptionHandler`.
+- Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base; map to an RFC 9457 Problem Details response in `@ControllerAdvice`/`@ExceptionHandler` — see [.claude/rules/controllers.md](controllers.md).
 - Annotate non-null fields/params with `@NonNull` — the annotation is the contract, no redundant defensive null checks in internal code.
 
 ## Dependency injection

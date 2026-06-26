@@ -26,7 +26,7 @@ No `CHECK` constraint on `balance_minor` — by the time [add-credit-account](..
 
 ### D2. List pagination — `Pageable`, default 50, max 200
 
-Per [CODING.md § Pagination](../../../docs/conventions/CODING.md#pagination). Default sort `openedAt DESC`. Values above 200 clamped server-side. Cursor pagination is reserved for ledger endpoints (justified by an ADR in [add-list-entries](../add-list-entries/)).
+Per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md). Default sort `openedAt DESC`. Values above 200 clamped server-side. Cursor pagination is reserved for ledger endpoints (justified by an ADR in [add-list-entries](../add-list-entries/)).
 
 ### D3. Filters — `customerId`, `status`, `currency`, AND-combined
 
@@ -34,7 +34,7 @@ JPA `Specification` or QueryDSL — implementer's choice. Filters compose with A
 
 ### D4. Persistence layer — Spring Data JPA + MapStruct
 
-JPA-backed `AccountPersistencePort` adapter, MapStruct between `AccountJpaEntity` and the domain `Account` record. Per [CODING.md](../../../docs/conventions/CODING.md), the domain is framework-free; JPA annotations live only on `AccountJpaEntity`.
+JPA-backed `AccountPersistencePort` adapter, MapStruct between `AccountJpaEntity` and the domain `Account` record. Per [.claude/rules/domain-model.md](../../../.claude/rules/domain-model.md), the domain is framework-free; JPA annotations live only on `AccountJpaEntity`.
 
 ### D5. Database connectivity — values + Secret
 

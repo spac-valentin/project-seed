@@ -21,12 +21,11 @@
 - [ ] 2.2 Add `Currency` value type wrapping an ISO-4217 code; static factory uses `java.util.Currency.getInstance(code)` and rejects unknown codes
 - [ ] 2.3 Add typed id wrappers (records): `AccountId`, `LedgerEntryId`, `CustomerId`, `IdempotencyKey`
 - [ ] 2.4 Add `MoneyDto` ↔ `Money` MapStruct mapper that validates decimal scale against `currency.getDefaultFractionDigits()` and rejects mismatches with `INVALID_AMOUNT`
-- [ ] 2.5 Add common error envelope record `ErrorResponse(String code, String message, List<Detail> details)` and `Detail` record
-- [ ] 2.6 Add base `AccountServiceException` and concrete subclasses for every error code in `proposal.md` (`AccountNotFoundException`, `AccountFrozenException`, `AccountClosedException`, `InsufficientFundsException`, `CurrencyMismatchException`, `UnsupportedPatchFieldsException`, `AlreadyReversedException`, `OverdraftLowerThanUsedException`, `InvalidStateTransitionException`, `InvalidAmountException`, `InvalidDisplayNameException`, `InvalidCurrencyException`, `InvalidOverdraftLimitException`, `NonZeroBalanceOnCloseException`, `OverLimitException`, `IdempotencyKeyConflictException`, `ResourceBusyException`)
-- [ ] 2.7 `GlobalExceptionHandler` (`@ControllerAdvice`) mapping every exception to `ErrorResponse` with the spec's HTTP status; on `ResourceBusyException` the 503 response MUST include a `Retry-After: 1` header (seconds)
-- [ ] 2.8 `X-Principal` filter populating a request-scoped `PrincipalContext` bean; rejects missing header on mutating endpoints with `400 Bad Request`
-- [ ] 2.9 Unit tests for `Money`, `Currency`, `MoneyDto` mapper round-trip, and `GlobalExceptionHandler` mapping table (including the `Retry-After` header on 503)
-- [ ] 2.10 Architecture tests (ArchUnit) verifying: model has no Spring/JPA/jakarta.validation imports; ports end with `Port`; no `@Autowired` on fields; no `@Component`/`@Service`; no `System.out`
+- [ ] 2.5 Add base `AccountServiceException` and concrete subclasses for every error code in `proposal.md` (`AccountNotFoundException`, `AccountFrozenException`, `AccountClosedException`, `InsufficientFundsException`, `CurrencyMismatchException`, `UnsupportedPatchFieldsException`, `AlreadyReversedException`, `OverdraftLowerThanUsedException`, `InvalidStateTransitionException`, `InvalidAmountException`, `InvalidDisplayNameException`, `InvalidCurrencyException`, `InvalidOverdraftLimitException`, `NonZeroBalanceOnCloseException`, `OverLimitException`, `IdempotencyKeyConflictException`, `ResourceBusyException`)
+- [ ] 2.6 `GlobalExceptionHandler` (`@ControllerAdvice`) mapping every exception to an RFC 9457 `ProblemDetail` (`Content-Type: application/problem+json`, per [.claude/rules/controllers.md](../../../../.claude/rules/controllers.md)) with the spec's HTTP status; on `ResourceBusyException` the 503 response MUST include a `Retry-After: 1` header (seconds)
+- [ ] 2.7 `X-Principal` filter populating a request-scoped `PrincipalContext` bean; rejects missing header on mutating endpoints with `400 Bad Request`
+- [ ] 2.8 Unit tests for `Money`, `Currency`, `MoneyDto` mapper round-trip, and `GlobalExceptionHandler` mapping table (including the `Retry-After` header on 503)
+- [ ] 2.9 Architecture tests (ArchUnit) verifying: model has no Spring/JPA/jakarta.validation imports; ports end with `Port`; no `@Autowired` on fields; no `@Component`/`@Service`; no `System.out`
 
 ## 3. Outbox infrastructure (cross-cutting, no endpoint)
 
@@ -55,7 +54,7 @@
 - [ ] 4.7 AOP aspect or explicit-wrap helper to apply the guard at the controller boundary (pick one approach; document in README)
 - [ ] 4.8 `IdempotencyCleanupJob` `@Scheduled` hourly, batched delete (1000 rows/iter) of expired rows. Emits `idempotency.cleanup.purged.count` counter on each purged row. Samples `idempotency.expired.backlog.gauge` at the start of each run; logs at WARN if the gauge exceeds `account-service.idempotency.backlog-threshold` (default `100000`) for two consecutive runs (signals the hourly cadence cannot keep up with insert rate)
 - [ ] 4.9 `idempotency.replay.count` counter with `endpoint` tag
-- [ ] 4.10 Map idempotency errors via `GlobalExceptionHandler`: missing/empty header → `400`, body mismatch → `422`, in-flight → `409`, all with `code=IDEMPOTENCY_KEY_CONFLICT`
+- [ ] 4.10 Map idempotency errors via `GlobalExceptionHandler`: missing/empty header → `400`, body mismatch → `422`, in-flight → `409`, all with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 - [ ] 4.11 Unit tests for `RequestCanonicalizer`: same content different key order → identical hash; numeric scale preserved (`"100.00"` ≠ `"100.0"`); explicit `null` vs missing field → different hash; array order preserved (semantic)
 - [ ] 4.12 Unit tests for `IdempotencyGuard` decision table covering NEW / REPLAY / CONFLICT_BODY / IN_FLIGHT
 - [ ] 4.13 Integration tests: replay returns cached response with no duplicate side effects; differing body returns 422; in-flight returns 409; distinct principals share a key independently; cleanup purges expired in batches of 1000; backlog-threshold WARN fires when configured low

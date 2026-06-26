@@ -1,11 +1,9 @@
 ---
 description: Pure domain model rules for model/ packages
-globs:
+paths:
   - "**/model/**/*.java"
-alwaysApply: false
 ---
-
-Source: [AGENTS.md § Architecture Rules](../../AGENTS.md#architecture-rules-enforced-by-archunit), [ADR-0002](../../docs/adr/0002-pragmatic-vertical-slice-architecture.md), [docs/conventions/CONVENTIONS.md § Architectural rules](../../docs/conventions/CONVENTIONS.md#architectural-rules-at-a-glance)
+Source: [ADR-0002](../../docs/adr/0002-pragmatic-vertical-slice-architecture.md)
 
 - `model/` must **not** import Spring, JPA (`jakarta.persistence`), or `jakarta.validation` classes — domain model purity, enforced by ArchUnit.
 - No JPA/Spring annotations on domain model classes. JPA entities live in `persistence/` and are mapped to/from the domain model (via MapStruct).

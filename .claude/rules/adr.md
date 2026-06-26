@@ -1,11 +1,8 @@
 ---
 description: When an Architecture Decision Record is required and how to create one
-globs:
+paths:
   - "docs/adr/**/*.md"
-alwaysApply: false
 ---
-
-Source: [docs/conventions/CONVENTIONS.md § Decision records](../../docs/conventions/CONVENTIONS.md#decision-records), [ADR-0001](../../docs/adr/0001-record-architecture-decisions.md)
 
 An ADR is required for:
 

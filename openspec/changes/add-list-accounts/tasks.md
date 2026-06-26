@@ -15,12 +15,11 @@
 - [ ] 2.4 `AccountJpaEntity` + Spring Data JPA repository implementing the port
 - [ ] 2.5 MapStruct mapper between `AccountJpaEntity` and domain `Account`
 
-## 3. Error envelope + handler
+## 3. Error handling (RFC 9457 Problem Details)
 
-- [ ] 3.1 Add `ErrorResponse(String code, String message, List<Detail> details)` and `Detail` record
-- [ ] 3.2 Add base `AccountServiceException` and concrete `InvalidPageSizeException` / `InvalidFilterValueException` as needed
-- [ ] 3.3 `GlobalExceptionHandler` (`@ControllerAdvice`) mapping every exception to `ErrorResponse` with the spec's HTTP status
-- [ ] 3.4 Unit tests for the mapping table
+- [ ] 3.1 Add base `AccountServiceException` and concrete `InvalidPageSizeException` / `InvalidFilterValueException` as needed
+- [ ] 3.2 `GlobalExceptionHandler` (`@ControllerAdvice`) mapping every exception to an RFC 9457 `ProblemDetail` (`Content-Type: application/problem+json`, per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md)) with the spec's HTTP status
+- [ ] 3.3 Unit tests for the mapping table
 
 ## 4. List endpoint
 

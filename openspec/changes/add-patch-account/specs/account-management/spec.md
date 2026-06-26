@@ -20,7 +20,7 @@ The system SHALL expose `PATCH /api/v1/accounts/{id}` accepting `application/mer
 #### Scenario: Lower overdraft below used amount
 
 - **WHEN** the client patches `{"overdraftLimitMinor": 10000}` on an account whose `balanceMinor` is `-50000`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=OVERDRAFT_LOWER_THAN_USED` and does not change the limit
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/overdraft-lower-than-used` and does not change the limit
 
 #### Scenario: Change display name
 
@@ -30,22 +30,22 @@ The system SHALL expose `PATCH /api/v1/accounts/{id}` accepting `application/mer
 #### Scenario: Empty display name rejected
 
 - **WHEN** the client patches `{"displayName":""}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=INVALID_DISPLAY_NAME`
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/invalid-display-name`
 
 #### Scenario: Immutable field rejected
 
 - **WHEN** the client patches `{"currency":"USD"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=UNSUPPORTED_PATCH_FIELDS` and does not modify the currency
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/unsupported-patch-fields` and does not modify the currency
 
 #### Scenario: Unknown PATCH field rejected
 
 - **WHEN** the client patches `{"displayName":"X","foo":"bar"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=UNSUPPORTED_PATCH_FIELDS` and does not modify the account
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/unsupported-patch-fields` and does not modify the account
 
 #### Scenario: Status field rejected
 
 - **WHEN** the client patches `{"status":"FROZEN"}`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=UNSUPPORTED_PATCH_FIELDS`; status transitions go through dedicated endpoints
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/unsupported-patch-fields`; status transitions go through dedicated endpoints
 
 #### Scenario: No-op PATCH still idempotent, no event
 
@@ -55,7 +55,7 @@ The system SHALL expose `PATCH /api/v1/accounts/{id}` accepting `application/mer
 #### Scenario: PATCH on closed account
 
 - **WHEN** the client patches `{"displayName":"new"}` on a `CLOSED` account
-- **THEN** the system returns `409 Conflict` with `code=ACCOUNT_CLOSED`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/account-closed`
 
 #### Scenario: Multiple field changes emit multiple events
 

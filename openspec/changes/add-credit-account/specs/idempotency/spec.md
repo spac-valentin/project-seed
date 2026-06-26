@@ -7,7 +7,7 @@ The system MUST enforce a partial `UNIQUE (account_id, idempotency_key) WHERE id
 #### Scenario: Duplicate ledger insert attempt
 
 - **WHEN** a faulty code path attempts to insert two `CREDIT` ledger rows with the same `(accountId, idempotencyKey)`
-- **THEN** the second insert raises a unique-constraint violation; the application MUST map this to `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** the second insert raises a unique-constraint violation; the application MUST map this to `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 #### Scenario: System-generated entries are exempt
 

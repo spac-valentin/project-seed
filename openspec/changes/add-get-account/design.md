@@ -33,7 +33,7 @@ The account's `currency` is set at open and immutable for the account's lifetime
 
 ### D4. Not-found semantics
 
-Unknown id returns `404 Not Found` with `code=ACCOUNT_NOT_FOUND` via `AccountNotFoundException` mapped by `GlobalExceptionHandler`.
+Unknown id returns `404 Not Found` as an RFC 9457 Problem Details response with `type=https://api.project-seed.dev/problems/account-not-found` (per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md)), via `AccountNotFoundException` mapped by `GlobalExceptionHandler`.
 
 ## Risks / Trade-offs
 

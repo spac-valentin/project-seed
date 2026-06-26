@@ -2,7 +2,7 @@
 
 ### Requirement: Get an account
 
-The system SHALL expose `GET /api/v1/accounts/{id}` returning the current account resource including `id`, `customerId`, `currency`, `displayName`, `status`, `balance` (as a `Money` value: `{"amount":"<decimal>","currency":"<ISO>"}`), `overdraftLimitMinor`, `openedAt`, `closedAt` (nullable), and `version`. Unknown id MUST return `404 Not Found` with `code=ACCOUNT_NOT_FOUND`.
+The system SHALL expose `GET /api/v1/accounts/{id}` returning the current account resource including `id`, `customerId`, `currency`, `displayName`, `status`, `balance` (as a `Money` value: `{"amount":"<decimal>","currency":"<ISO>"}`), `overdraftLimitMinor`, `openedAt`, `closedAt` (nullable), and `version`. Unknown id MUST return `404 Not Found` as an RFC 9457 Problem Details response (per [.claude/rules/controllers.md](../../../../../.claude/rules/controllers.md)) with `type=https://api.project-seed.dev/problems/account-not-found`.
 
 #### Scenario: Account exists
 
@@ -12,7 +12,7 @@ The system SHALL expose `GET /api/v1/accounts/{id}` returning the current accoun
 #### Scenario: Account does not exist
 
 - **WHEN** the client requests `GET /api/v1/accounts/{id}` for an unknown id
-- **THEN** the system returns `404 Not Found` with body `{"code":"ACCOUNT_NOT_FOUND", ...}`
+- **THEN** the system returns `404 Not Found` with `Content-Type: application/problem+json` and body `{"type":"https://api.project-seed.dev/problems/account-not-found", ...}`
 
 ### Requirement: Account currency is immutable
 

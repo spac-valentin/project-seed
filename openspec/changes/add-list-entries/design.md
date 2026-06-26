@@ -44,11 +44,11 @@ Matches the list-accounts defaults from [add-list-accounts](../add-list-accounts
 
 ### D5. Invalid cursor → 400
 
-Malformed base64, malformed JSON, missing `seq`, non-integer `seq` → `400 Bad Request` with `code=INVALID_CURSOR`.
+Malformed base64, malformed JSON, missing `seq`, non-integer `seq` → `400 Bad Request` with `type=https://api.project-seed.dev/problems/invalid-cursor`.
 
 ### D6. ADR for the carve-out
 
-`docs/adr/0003-cursor-pagination-for-ledger-endpoints.md` documents the deliberate divergence from [CODING.md § Pagination](../../../docs/conventions/CODING.md#pagination) (which mandates `Pageable`). The carve-out is **scoped** to ledger endpoints — list-accounts and any other future list endpoints stay on `Pageable`.
+`docs/adr/0003-cursor-pagination-for-ledger-endpoints.md` documents the deliberate divergence from [.claude/rules/controllers.md](../../../.claude/rules/controllers.md) (which mandates `Pageable`). The carve-out is **scoped** to ledger endpoints — list-accounts and any other future list endpoints stay on `Pageable`.
 
 ## Risks / Trade-offs
 

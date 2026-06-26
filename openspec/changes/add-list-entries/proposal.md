@@ -8,7 +8,7 @@ After credit, debit, and reversal land, the ledger has real history but customer
 - Query parameters: `cursor` (opaque base64 `{seq:<long>}`), `limit` (default `50`, max `200`, clamped), `type` (repeatable; one of `CREDIT | DEBIT | REVERSAL | INTEREST`), `from` (inclusive `Instant`), `to` (exclusive `Instant`).
 - Response: `{entries: [LedgerEntryResponse], nextCursor: string | null}`.
 - Cursor encodes ONLY `seqNo`. Filters (`type`, `from`, `to`) are NOT carried in the cursor; clients MUST repeat the filter set on each page.
-- New ADR `docs/adr/0003-cursor-pagination-for-ledger-endpoints.md` documenting the carve-out from the [CODING.md § Pagination](../../../docs/conventions/CODING.md#pagination) convention.
+- New ADR `docs/adr/0003-cursor-pagination-for-ledger-endpoints.md` documenting the carve-out from the [.claude/rules/controllers.md](../../../.claude/rules/controllers.md) pagination convention.
 
 ## Capabilities
 

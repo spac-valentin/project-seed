@@ -1,10 +1,10 @@
 # Rules index
 
-File-based, pattern-matched rules extracted from the docs that AI agents and humans are required to read in this repo: [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [README.md](../../README.md), [docs/conventions/CONVENTIONS.md](../../docs/conventions/CONVENTIONS.md), [docs/conventions/CODING.md](../../docs/conventions/CODING.md), [docs/AGENT-PROTOCOL.md](../../docs/AGENT-PROTOCOL.md), and the [ADRs](../../docs/adr/).
+File-based, pattern-matched rules extracted from the docs that AI agents and humans are required to read in this repo: [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [README.md](../../README.md), [docs/conventions/CONVENTIONS.md](../../docs/conventions/CONVENTIONS.md), [docs/AGENT-PROTOCOL.md](../../docs/AGENT-PROTOCOL.md), and the [ADRs](../../docs/adr/).
 
-Each file below has frontmatter with a `globs` list — apply its rules when creating or editing a file that matches one of those globs.
+Each file below has frontmatter with a `paths` list — Claude Code loads its rules automatically when it reads a file matching one of those globs.
 
-| Rule file | Globs |
+| Rule file | Paths |
 |-----------|-------|
 | [java-general.md](java-general.md) | `**/*.java` |
 | [domain-model.md](domain-model.md) | `**/model/**/*.java` |

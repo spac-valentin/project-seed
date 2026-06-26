@@ -2,17 +2,17 @@
 
 ### Requirement: `Idempotency-Key` required on mutations
 
-The system MUST require an `Idempotency-Key` header on every mutating endpoint: `POST /accounts`, `POST /accounts/{id}/credit`, `POST /accounts/{id}/debit`, `POST /accounts/{id}/reversal`, `POST /accounts/{id}/freeze`, `POST /accounts/{id}/unfreeze`, `POST /accounts/{id}/close`, and `PATCH /accounts/{id}`. The value MUST be a non-empty string of at most `255` characters. Missing or empty values MUST cause a `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT` (variant: missing).
+The system MUST require an `Idempotency-Key` header on every mutating endpoint: `POST /accounts`, `POST /accounts/{id}/credit`, `POST /accounts/{id}/debit`, `POST /accounts/{id}/reversal`, `POST /accounts/{id}/freeze`, `POST /accounts/{id}/unfreeze`, `POST /accounts/{id}/close`, and `PATCH /accounts/{id}`. The value MUST be a non-empty string of at most `255` characters. Missing or empty values MUST cause a `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` (variant: missing).
 
 #### Scenario: Missing header
 
 - **WHEN** a client posts a credit without the `Idempotency-Key` header
-- **THEN** the system returns `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT` and does not write any rows
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` and does not write any rows
 
 #### Scenario: Empty header value
 
 - **WHEN** a client posts with `Idempotency-Key: ` (empty)
-- **THEN** the system returns `400 Bad Request` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 ### Requirement: Idempotency record storage
 
@@ -49,7 +49,7 @@ The reference implementation MUST use Jackson with `MapperFeature.SORT_PROPERTIE
 #### Scenario: Numeric scale matters
 
 - **WHEN** the first request posts `{"amount":{"amount":"100.00","currency":"EUR"}}` and a later request posts `{"amount":{"amount":"100.0","currency":"EUR"}}` with the same `Idempotency-Key`
-- **THEN** the canonical bytes differ (different scale); the second is treated as a body conflict and returns `422` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** the canonical bytes differ (different scale); the second is treated as a body conflict and returns `422` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 #### Scenario: Explicit null vs missing distinguished
 
@@ -72,21 +72,21 @@ The system MUST detect duplicate requests by `(principal, idempotency_key)`. Whe
 
 ### Requirement: Conflict on differing body
 
-When the existing record's `state=COMPLETED` and the new request's `request_hash` differs from the stored hash for the same `(principal, idempotency_key)`, the system MUST return `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT` and MUST NOT perform any state change.
+When the existing record's `state=COMPLETED` and the new request's `request_hash` differs from the stored hash for the same `(principal, idempotency_key)`, the system MUST return `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` and MUST NOT perform any state change.
 
 #### Scenario: Same key, different body
 
 - **WHEN** the client reuses an idempotency key with a different `amount`
-- **THEN** the system returns `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT` and writes no rows
+- **THEN** the system returns `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` and writes no rows
 
 ### Requirement: In-flight conflict
 
-When the existing record's `state=IN_FLIGHT` and the new request arrives with the same `(principal, idempotency_key)` (regardless of body), the system MUST return `409 Conflict` with `code=IDEMPOTENCY_KEY_CONFLICT` (variant: in-flight).
+When the existing record's `state=IN_FLIGHT` and the new request arrives with the same `(principal, idempotency_key)` (regardless of body), the system MUST return `409 Conflict` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict` (variant: in-flight).
 
 #### Scenario: Concurrent duplicate
 
 - **WHEN** two requests with the same `(principal, key)` arrive concurrently
-- **THEN** exactly one acquires the `IN_FLIGHT` row (via `INSERT … ON CONFLICT DO NOTHING` or equivalent) and proceeds; the other receives `409 Conflict` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** exactly one acquires the `IN_FLIGHT` row (via `INSERT … ON CONFLICT DO NOTHING` or equivalent) and proceeds; the other receives `409 Conflict` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 ### Requirement: Scope is `(principal, idempotency_key)`
 
@@ -115,7 +115,7 @@ The system MUST enforce a partial UNIQUE constraint `(account_id, idempotency_ke
 #### Scenario: Duplicate ledger insert attempt
 
 - **WHEN** a faulty path attempts to insert two ledger rows with the same `(accountId, idempotencyKey)`
-- **THEN** the second insert raises a unique-constraint violation; the application MUST map this to `422 Unprocessable Entity` with `code=IDEMPOTENCY_KEY_CONFLICT`
+- **THEN** the second insert raises a unique-constraint violation; the application MUST map this to `422 Unprocessable Entity` with `type=https://api.project-seed.dev/problems/idempotency-key-conflict`
 
 ### Requirement: Cleanup of expired records
 

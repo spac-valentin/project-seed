@@ -19,7 +19,7 @@ The project-seed mono-repo has no banking domain service yet. The first vertical
 - Service-level configurable per-operation caps (`max_single_credit_minor`, `max_single_debit_minor`) to prevent fat-finger and trivial abuse before a real anti-fraud component lands.
 - Trust the upstream `X-Principal` header for actor identity and idempotency scope. No authn/authz in this service in v1.
 - Stub `CustomerPort` that always returns "valid" for v1 — port surface lets a real customer-service integration plug in without touching feature code.
-- New ADR documenting the deliberate divergence from the project-wide `Pageable` convention: cursor pagination is required for ledger/statement endpoints (see [CODING.md § Pagination](../../../docs/conventions/CODING.md#pagination) for the rule this carves out).
+- New ADR documenting the deliberate divergence from the project-wide `Pageable` convention: cursor pagination is required for ledger/statement endpoints (see [.claude/rules/controllers.md](../../../../.claude/rules/controllers.md) for the rule this carves out).
 - New entries in `gradle/libs.versions.toml`: Spring Data JPA starter, Flyway, Spring Cloud GCP Pub/Sub, Spring Boot AOP starter, Micrometer Tracing bridge.
 - Architectural rules enforced via ArchUnit (per-service test from the project template) and existing Checkstyle/Spotless gates.
 - Deferred items captured in [openspec/notes/account-service-deferred.md](../../notes/account-service-deferred.md) — explicitly OUT of v1: two-phase debit (authorize/capture/void), dormancy/escheatment, joint accounts, external account number / IBAN, GDPR erasure, AML/sanctions, fraud velocity rules, ETag concurrency on PATCH, joint-owner permissions, reopen-closed, hard-delete retention policy.
@@ -46,7 +46,7 @@ The project-seed mono-repo has no banking domain service yet. The first vertical
 - **New libraries** added to `gradle/libs.versions.toml`: `spring-boot-starter-data-jpa`, `flyway-core`, `spring-cloud-gcp-pubsub` (or chosen Pub/Sub starter), `spring-boot-starter-aop`, `micrometer-tracing-bridge-otel` (if not transitively present), `lombok` already pinned.
 - **Database**: new Postgres schema owned by `account-service` containing `account`, `ledger_entry`, `idempotency_record`, `outbox`. Flyway scripts under `src/main/resources/db/migration/`.
 - **Messaging**: new Pub/Sub topic `account.events.v1` (or equivalent) plus a DLQ topic; topic naming to be confirmed during ADR pass.
-- **APIs**: net-new REST surface under `/api/v1/accounts`; OpenAPI auto-published at `/v3/api-docs` and Swagger UI at `/swagger-ui.html` per [CODING.md § Documentation](../../../docs/conventions/CODING.md#documentation).
+- **APIs**: net-new REST surface under `/api/v1/accounts`; OpenAPI auto-published at `/v3/api-docs` and Swagger UI at `/swagger-ui.html` per [.claude/rules/controllers.md](../../../../.claude/rules/controllers.md).
 - **Conventions**: new ADR (cursor pagination for ledger endpoints) authored before merge.
 - **Operations**: requires Postgres (Hikari defaults) and Pub/Sub broker availability; new Micrometer metrics (`account.credit.count`, `account.debit.count`, `account.balance.drift.gauge`, `outbox.lag.gauge`, `outbox.publish.duration`, `idempotency.replay.count`, `reconciliation.drift.gauge`).
 - **No impact** on existing services — there are none. Existing shared modules (`shared/common`, `shared/test-fixtures`) gain consumers but no API breaks.

@@ -1,11 +1,8 @@
 ---
 description: Conventions for shared/ cross-cutting modules
-globs:
+paths:
   - "shared/**"
-alwaysApply: false
 ---
-
-Source: [shared/README.md](../../shared/README.md), [AGENTS.md § Adding a shared utility](../../AGENTS.md#adding-a-shared-utility)
 
 - `shared/common/` — business-agnostic utilities only. No domain logic. Services depend on it, never the reverse.
 - `shared/test-fixtures/` — shared test utilities (builders, fakes, object mothers, Testcontainers helpers), pulled in via the `testFixtures` configuration.

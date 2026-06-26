@@ -41,12 +41,12 @@ Unknown account → `404 ACCOUNT_NOT_FOUND`. Malformed cursor → `400 INVALID_C
 #### Scenario: Invalid cursor
 
 - **WHEN** the client requests `?cursor=not-a-cursor`
-- **THEN** the system returns `400 Bad Request` with `code=INVALID_CURSOR`
+- **THEN** the system returns `400 Bad Request` with `type=https://api.project-seed.dev/problems/invalid-cursor`
 
 #### Scenario: Account not found
 
 - **WHEN** the client requests entries for an unknown account id
-- **THEN** the system returns `404 Not Found` with `code=ACCOUNT_NOT_FOUND`
+- **THEN** the system returns `404 Not Found` with `type=https://api.project-seed.dev/problems/account-not-found`
 
 #### Scenario: From/to time filters
 

@@ -4,7 +4,7 @@
 
 The system SHALL expose `POST /api/v1/accounts/{id}/reversal` accepting `{originalEntryId, reason}`. The endpoint requires `Idempotency-Key` and `X-Principal`. On success it MUST insert a new ledger row of `type=REVERSAL` with `signedAmountMinor = -original.signedAmountMinor`, `correlationId = original.id`, update the cached balance, and enqueue an `account.reversed` event — all in one database transaction.
 
-The endpoint MUST be idempotent on `Idempotency-Key`. `correlationId` MUST be UNIQUE across rows where `type=REVERSAL`, preventing a second reversal of the same original. Reversing a `REVERSAL` MUST be rejected at the application layer with `code=ALREADY_REVERSED`. If two distinct reversal requests (different `Idempotency-Key` values) target the same `originalEntryId`, the second insert MUST fail the `UNIQUE (correlation_id) WHERE type=REVERSAL` constraint; the application MUST map the resulting database error to `409 Conflict` with `code=ALREADY_REVERSED` — the same code as the application-layer guard.
+The endpoint MUST be idempotent on `Idempotency-Key`. `correlationId` MUST be UNIQUE across rows where `type=REVERSAL`, preventing a second reversal of the same original. Reversing a `REVERSAL` MUST be rejected at the application layer with `type=https://api.project-seed.dev/problems/already-reversed`. If two distinct reversal requests (different `Idempotency-Key` values) target the same `originalEntryId`, the second insert MUST fail the `UNIQUE (correlation_id) WHERE type=REVERSAL` constraint; the application MUST map the resulting database error to `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed` — the same code as the application-layer guard.
 
 A reversal that would push `balanceAfterMinor` below `-overdraftLimitMinor` MUST still succeed (corrections win over limits) and MUST additionally enqueue an `account.reversal_overdraft_breach` warning event in the same transaction.
 
@@ -25,7 +25,7 @@ If a single reversal triggers multiple events (e.g. on a closed account with ove
 #### Scenario: Double reversal via DB unique constraint
 
 - **WHEN** the client posts two reversals of the same `originalEntryId` with different `Idempotency-Key` values
-- **THEN** the second insert fails the `UNIQUE(correlation_id) WHERE type=REVERSAL` constraint and the system returns `409 Conflict` with `code=ALREADY_REVERSED`
+- **THEN** the second insert fails the `UNIQUE(correlation_id) WHERE type=REVERSAL` constraint and the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed`
 
 #### Scenario: Double reversal via idempotency replay
 
@@ -35,7 +35,7 @@ If a single reversal triggers multiple events (e.g. on a closed account with ove
 #### Scenario: Reversal of a reversal rejected
 
 - **WHEN** the client posts a reversal whose `originalEntryId` points to a row whose `type=REVERSAL`
-- **THEN** the system returns `409 Conflict` with `code=ALREADY_REVERSED`
+- **THEN** the system returns `409 Conflict` with `type=https://api.project-seed.dev/problems/already-reversed`
 
 #### Scenario: Reversal breaches overdraft
 
@@ -55,4 +55,4 @@ If a single reversal triggers multiple events (e.g. on a closed account with ove
 #### Scenario: Original entry not found
 
 - **WHEN** the client posts a reversal with an `originalEntryId` that does not exist or belongs to a different account
-- **THEN** the system returns `404 Not Found` with `code=LEDGER_ENTRY_NOT_FOUND`
+- **THEN** the system returns `404 Not Found` with `type=https://api.project-seed.dev/problems/ledger-entry-not-found`
