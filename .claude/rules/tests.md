@@ -21,9 +21,11 @@ JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL / Pub/Sub emulator), 
 
 - Given / When / Then sections in every test method.
 - Unit tests must not start a Spring context — instantiate services manually, inject mocked outbound ports.
-- Integration tests use `@SpringBootTest` + `@Testcontainers`/`@Container`.
+- Controller unit tests use `@WebMvcTest(FooController.class)` + `MockMvc`. Use `@SpringBootTest` only for full end-to-end integration tests.
+- Integration tests use `@SpringBootTest` + `@Testcontainers`/`@Container`. Do not annotate integration tests with `@Transactional` — let each test commit real data and clean up in `@AfterEach`.
+- Test class naming: unit tests → `<ClassName>Test` (singular); integration tests → `<ClassName>IntegrationTest`.
 - Descriptive test names: `shouldReturnOrder_whenOrderExists()`, never `test1()`.
-- One assertion concept per test — prefer multiple small tests over one giant test.
+- One logical outcome per test — multiple `assertThat()` calls are fine when they all verify the same result object (e.g., asserting multiple fields on a returned order). Prefer multiple small tests over one giant test.
 - Generate test data with **Instancio**, not hand-built fixtures, unless a shared builder/fake/mother exists in `shared/test-fixtures/`.
 - Mock at the boundaries only (outbound ports in service tests, services in controller tests). Never mock domain objects, records, or value objects.
 - Target ~70% line coverage as a guideline — not a build gate.

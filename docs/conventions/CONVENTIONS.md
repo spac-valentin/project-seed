@@ -2,7 +2,7 @@
 
 > Single index for every convention, decision record, runbook, and tooling artefact that AI agents and humans need before touching the codebase.
 >
-> Both AI agents and human developers **must** read the linked documents before writing or reviewing code.
+> Claude Code loads `.claude/rules/*.md` files automatically by glob match when working with a matching file. All other linked documents below must be in the agent's context or explicitly fetched before acting.
 
 ## Top-level guides
 
@@ -15,7 +15,7 @@
 
 ## Decision records
 
-ADRs live in [`docs/adr/`](../adr/). Configuration: the path is recorded in [`.adr-dir`](../../.adr-dir) and consumed by `adr-tools` (see [shell.nix](../../shell.nix)).
+ADRs live in [`docs/adr/`](../adr/). Configuration: the path is recorded in [`.adr-dir`](../../.adr-dir) and consumed by `adr-tools` (human developer tooling only — see [shell.nix](../../shell.nix)).
 
 | ADR | Topic |
 |-----|-------|
@@ -28,7 +28,7 @@ See [.claude/rules/adr.md](../../.claude/rules/adr.md) for when an ADR is requir
 
 | Path | Purpose |
 |------|---------|
-| [`scripts/lint.sh`](../../scripts/lint.sh) | Spotless + Checkstyle + version check (skips Java steps when no Java files changed) |
+| [`scripts/lint.sh`](../../scripts/lint.sh) | Spotless + Checkstyle + Build Health + version check — fires on every Stop hook |
 | [`scripts/check-gradle-versions.sh`](../../scripts/check-gradle-versions.sh) | Rejects hardcoded versions in `build.gradle` |
 | [`scripts/new-service.sh`](../../scripts/new-service.sh) | Scaffolds a new Spring Boot service module |
 | [`config/checkstyle/checkstyle.xml`](../../config/checkstyle/checkstyle.xml) | Bans `System.out`, `@Data`, `@Value`, `@Getter/@Setter`, legacy date types |

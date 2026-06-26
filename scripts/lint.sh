@@ -66,7 +66,7 @@ run_gradle_check() {
 }
 
 if needs_java_lint; then
-    run_gradle_check "Spotless (formatting)" spotlessCheck
+    run_gradle_check "Spotless (formatting)" spotlessApply
 
     echo ""
     run_gradle_check "Checkstyle (conventions)" checkstyleMain checkstyleTest

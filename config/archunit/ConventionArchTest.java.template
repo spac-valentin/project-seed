@@ -1,4 +1,4 @@
-package PACKAGE_PLACEHOLDER.architecture;
+package __FULL_PACKAGE__.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -27,7 +27,7 @@ import org.springframework.stereotype.Service;
  * you also intentionally want the rule to fail loudly on an empty scope.
  */
 @AnalyzeClasses(
-    packages = "ro.vspac.SERVICE_NAME",
+    packages = "__FULL_PACKAGE__",
     importOptions = ImportOption.DoNotIncludeTests.class)
 class ConventionArchTest {
 

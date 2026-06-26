@@ -5,7 +5,7 @@
 
 <!--
     Project-seed Checkstyle configuration.
-    Enforces coding conventions from docs/conventions/CODING.md.
+    Enforces coding conventions from docs/conventions/CONVENTIONS.md.
 -->
 <module name="Checker">
     <property name="severity" value="error"/>
@@ -14,28 +14,28 @@
     <module name="RegexpSingleline">
         <property name="id" value="NoSystemOut"/>
         <property name="format" value="System\.(out|err)\.(print|println|printf|format)"/>
-        <property name="message" value="Use SLF4J logging instead of System.out/err. See CODING.md § Logging."/>
+        <property name="message" value="Use SLF4J logging instead of System.out/err. See docs/conventions/CONVENTIONS.md § Logging."/>
     </module>
 
     <!-- No @Data — use records or @Builder -->
     <module name="RegexpSingleline">
         <property name="id" value="NoLombokData"/>
         <property name="format" value="@Data\b"/>
-        <property name="message" value="Do not use @Data. Use Java records or explicit Lombok annotations (@Builder). See CODING.md § Records vs Lombok."/>
+        <property name="message" value="Do not use @Data. Use Java records or explicit Lombok annotations (@Builder). See docs/conventions/CONVENTIONS.md § Records vs Lombok."/>
     </module>
 
     <!-- No @Value (Lombok) — use records or @Builder -->
     <module name="RegexpSingleline">
         <property name="id" value="NoLombokValue"/>
         <property name="format" value="import\s+lombok\.Value\b"/>
-        <property name="message" value="Do not use Lombok @Value. Use Java records instead. See CODING.md § Records vs Lombok."/>
+        <property name="message" value="Do not use Lombok @Value. Use Java records instead. See docs/conventions/CONVENTIONS.md § Records vs Lombok."/>
     </module>
 
     <!-- No @Getter/@Setter — use records or explicit methods -->
     <module name="RegexpSingleline">
         <property name="id" value="NoLombokGetterSetter"/>
         <property name="format" value="@(Getter|Setter)\b"/>
-        <property name="message" value="Do not use @Getter/@Setter. Use Java records or explicit methods. See CODING.md § Records vs Lombok."/>
+        <property name="message" value="Do not use @Getter/@Setter. Use Java records or explicit methods. See docs/conventions/CONVENTIONS.md § Records vs Lombok."/>
     </module>
 
     <module name="TreeWalker">

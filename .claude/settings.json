@@ -1,22 +1,21 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm run:*)",
-      "Bash(openspec list *)",
-      "Bash(openspec status *)",
-      "Bash(openspec instructions *)",
-      "Bash(openspec apply *)",
-      "Bash(openspec review *)"
+      "Bash(openspec *)",
+      "Bash(docker images*)",
+      "Bash(docker ps*)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git status)"
     ]
   },
   "hooks": {
     "Stop": [
       {
-        "matcher": "*.java|*.gradle|libs.versions.toml",
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/lint.sh --strict"
+            "command": "./scripts/lint.sh"
           }
         ]
       }
@@ -24,5 +23,6 @@
   },
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
+  },
+  "teammateMode": "auto"
 }

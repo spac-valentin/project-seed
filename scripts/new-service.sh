@@ -80,7 +80,7 @@ cat > "$MAIN_JAVA/_feature_placeholder/.gitkeep" << 'PLACEHOLDER'
 #   <Feature>Request.java
 #   <Feature>Response.java
 #   <Feature>Mapper.java
-# See AGENTS.md § Architecture Showcase for a worked example.
+# See AGENTS.md § Architecture — Vertical Slices with Pure Domain for the layout.
 PLACEHOLDER
 
 mkdir -p "$MAIN_RESOURCES"
@@ -191,9 +191,7 @@ fi
 if [[ ! -f "$TEMPLATE" ]]; then
   echo "Warning: template not found at $TEMPLATE — skipping ArchUnit test"
 else
-  sed -e "s|PACKAGE_PLACEHOLDER|$FULL_PACKAGE|g" \
-      -e "s|ro\.vspac\.SERVICE_NAME|$FULL_PACKAGE|g" \
-      -e "s|SERVICE_NAME|$PACKAGE_SEGMENT|g" \
+  sed -e "s|__FULL_PACKAGE__|$FULL_PACKAGE|g" \
     "$TEMPLATE" > "$TEST_JAVA/architecture/ConventionArchTest.java"
   echo "  Created ConventionArchTest.java"
 fi

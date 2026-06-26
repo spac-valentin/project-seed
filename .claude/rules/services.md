@@ -9,3 +9,5 @@ paths:
 - Depends on outbound `port/` interfaces, never directly on `persistence/`/`messaging/` implementations.
 - Constructor injection only; **no `@Component`/`@Service` annotation** — wire via `@Configuration` + `@Bean` (ArchUnit-enforced).
 - Unit-test by instantiating manually and injecting mocked outbound ports — must not start a Spring context.
+- Do not annotate services with `@Transactional` — transaction boundaries are managed by persistence adapter implementations.
+- Throw domain exceptions (e.g. `OrderNotFoundException`) defined in `exception/`. Do not define exceptions inside feature packages.

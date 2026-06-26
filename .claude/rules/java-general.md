@@ -15,7 +15,7 @@ paths:
 - Domain models, value objects, and DTOs are immutable. Return unmodifiable collections from domain methods.
 - DTOs and value objects with < 3 fields → Java `record`.
 - Value objects with >= 3 fields → Add `@Builder(toBuilder = true)` on the `record`.
-- Avoid `@Data`, `@Value`, `@Getter`/`@Setter` (Lombok) — use records or explicit annotations. These are checkstyle-banned.
+- Avoid Lombok's `@Data`, `@Value` (`lombok.Value` — not Spring's `@Value` property injection), `@Getter`, `@Setter` — checkstyle-banned.
 - `Optional` is a **return type only** — never a field, method parameter, or collection element.
 
 ## Dates
@@ -35,7 +35,8 @@ paths:
 - Constructor injection only — never field or setter injection (`@Autowired` on fields is ArchUnit-banned).
 - Omit `@Autowired` when the class has a single constructor.
 - Use Lombok's `@RequiredArgsConstructor` instead of hand-writing a constructor whose only logic is binding parameters to fields.
-- Wire beans in `@Configuration` classes with `@Bean` methods — **no `@Component`/`@Service` scanning** (ArchUnit-banned).
+- Wire beans in `@Configuration` classes with `@Bean` methods — **no `@Component`/`@Service` scanning** (ArchUnit-banned). Exception: `@RestController`, `@ControllerAdvice`, and `@Configuration` are allowed and participate in component scan — the ban targets `@Component` and `@Service` on business-logic and adapter classes specifically.
+- `@RequiredArgsConstructor` generates the constructor — it does not register the bean. An explicit `@Bean` method in a `@Configuration` class is still required.
 
 ## Logging
 
@@ -46,4 +47,5 @@ paths:
 ## Comments
 
 - Javadoc on public APIs (public classes, interfaces, their public methods).
-- No comments elsewhere unless the **why** is non-obvious. Never describe what the code does. Never reference tickets/tasks/callers in comments — that belongs in commit messages.
+- No comments elsewhere unless the **why** is non-obvious. Never describe what the code does. Never reference tickets, task IDs, or the names of people who requested a change in comments — that belongs in commit messages.
+- Domain exceptions (e.g. `OrderNotFoundException`) live in `exception/` (top-level under the service root), not inside feature packages. `@ControllerAdvice` classes also live in `exception/`.

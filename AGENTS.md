@@ -1,6 +1,6 @@
 # Agents & Developer Guide — project-seed
 
-> This document serves as the primary reference for **AI coding agents** (GitHub Copilot, Cursor, Cline, etc.) and **human developers** working in this mono-repo. Read this file in full before making any changes.
+> This document serves as the primary reference for **AI coding agents** and **human developers** working in this mono-repo. Claude Code `gem-*` subagents also receive glob-scoped rules from [.claude/rules/](.claude/rules/) loaded automatically when working with a matching file. Read this file in full before making any changes.
 
 ---
 
@@ -41,8 +41,10 @@
 
 Every micro-service is organized by **feature**, not by layer. The domain model is framework-free, and external dependencies are accessed through outbound port interfaces.
 
+Package naming: hyphens are dropped and words concatenated — `account-service` → `ro.vspac.accountservice`, `order-service` → `ro.vspac.orderservice`.
+
 ```
-ro.vspac.<service>/
+<module>/src/main/java/ro/vspac/<service>/
 ├── <Service>Application.java       # Spring Boot entrypoint (@SpringBootApplication)
 │
 ├── model/                          # Domain entities, value objects, enums — NO framework annotations
@@ -54,15 +56,15 @@ ro.vspac.<service>/
 │   ├── <Feature>Response.java      # Response DTO (record)
 │   └── <Feature>Mapper.java        # MapStruct mapper (DTO ↔ domain)
 │
-├── port/                           # Outbound port interfaces (repository, gateway, publisher)
+├── port/                           # Outbound port interfaces (repository, gateway, publisher) — must end in Port
 │
 ├── persistence/                    # Outbound adapter — JPA entities, Spring Data repositories, mappers
 │
 ├── messaging/                      # Pub/Sub publishers and subscribers
 │
-├── exception/                      # Domain-specific exceptions
+├── exception/                      # Domain-specific exceptions and @ControllerAdvice
 │
-└── config/                         # Spring @Configuration classes & bean wiring
+└── config/                         # Spring @Configuration classes & bean wiring only
 ```
 
 ### Architecture Rules (enforced by ArchUnit)
@@ -119,7 +121,10 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 | **ArchUnit** | runs with `./gradlew test` | Architecture rule enforcement — template in `config/archunit/`                                                                                                                                                                                                 |
 | **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies                                                                                                                                                                                                                       |
 | **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle`                                                                                                                                                                                                                    |
-| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + Build Health + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)). Don't run the individual Gradle tasks above by hand as a substitute; if a check is missing from this script, add it there. |
+| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + Build Health + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)) — fires on every session stop. |
+
+
+> **Note:** Do not run the individual Gradle tasks above as a substitute for `scripts/lint.sh`. If a check is missing from the script, add it there.
 
 ### Git Hooks
 
@@ -146,6 +151,8 @@ Tests live under `src/test/` in each service module. For test libraries, classif
 - Built with **Jib** Gradle plugin (no Dockerfile needed).
 - Run `./gradlew :<service-name>:jibDockerBuild` to build a local Docker image.
 
+---
+
 ## Conventions
 
 > Detailed coding conventions are indexed in **[CONVENTIONS.md](./docs/conventions/CONVENTIONS.md)**. Most of the actual rules — naming, error handling, commit format, branching, DTO/record usage, DI style, and more — live as glob-scoped files in **[.claude/rules/](.claude/rules/)**, which load automatically when you work with a matching file.
@@ -163,7 +170,7 @@ Tests live under `src/test/` in each service module. For test libraries, classif
 3. If the service needs external data, define an outbound port interface in `port/`.
 4. Implement the outbound port in `persistence/` or `messaging/`.
 5. Add the controller, request/response records, and MapStruct mapper in the feature package.
-6. Wire beans in `config/` using `@Configuration` + `@Bean`.
+6. Wire the service and any adapter implementations in `config/` using `@Configuration` + `@Bean`. `@RestController` classes need no explicit bean declaration — they're discovered by component scan. Never add `@Component`/`@Service` to service or adapter classes.
 7. Write tests: unit test for the service, integration test end-to-end.
 
 ### Adding a new Pub/Sub consumer
@@ -175,9 +182,9 @@ Tests live under `src/test/` in each service module. For test libraries, classif
 
 ### Adding a new Pub/Sub publisher
 
-1. Define the outbound port interface in `port/` (e.g., `OrderEventPublisher`).
-2. Implement the adapter in `messaging/` using Spring Cloud GCP Pub/Sub.
-3. The service calls the outbound port — it doesn't know about Pub/Sub.
+1. Define the outbound port interface in `port/` (e.g., `OrderEventPublisherPort`). All port interfaces must end with the `Port` suffix (ArchUnit-enforced).
+2. Implement the adapter in `messaging/` (e.g., `GcpOrderEventPublisher implements OrderEventPublisherPort`) using Spring Cloud GCP Pub/Sub.
+3. The service calls the port interface — it doesn't know about Pub/Sub.
 
 ### Adding a shared utility
 

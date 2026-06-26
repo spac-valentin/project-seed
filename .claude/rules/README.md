@@ -20,5 +20,9 @@ Each file below has frontmatter with a `paths` list — Claude Code loads its ru
 | [helm-charts.md](helm-charts.md) | `helm/**` |
 | [adr.md](adr.md) | `docs/adr/**/*.md` |
 | [git-workflow.md](git-workflow.md) | `**/COMMIT_EDITMSG`, `**/.githooks/**` |
+| [config.md](config.md) | `**/config/**/*.java` |
+| [exceptions.md](exceptions.md) | `**/exception/**/*.java`, `**/*ControllerAdvice.java`, `**/*Exception.java` |
 
-These rules are a derived, file-scoped index for quick lookup. The source docs above remain authoritative — if a rule here looks stale, re-check the source and update both.
+These rules are a derived, file-scoped index for quick lookup. The source docs above remain authoritative — if a rule here conflicts with a source doc, the source doc wins; update the rule file immediately.
+
+> **Note:** `git-workflow.md` auto-loads only when Claude reads `COMMIT_EDITMSG` or `.githooks/**` files. Consult it manually before running `git commit`.
