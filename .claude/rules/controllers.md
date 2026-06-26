@@ -23,4 +23,4 @@ paths:
     ```
 - Use Spring's `Pageable` in controllers (not in the domain layer) for pagination.
 - All APIs must have OpenAPI documentation via `springdoc-openapi`; annotate with `@Operation`, `@ApiResponse`, `@Schema` where auto-generated docs are insufficient. Spec at `/v3/api-docs`, UI at `/swagger-ui.html`.
-- Constructor injection only; no `@Component`/`@Controller`/`@RestController` scanning — wire via `@Configuration` + `@Bean`.
+- Constructor injection only. Controllers carry `@RestController` (required for Spring MVC handler-mapping detection) and are discovered via the application's default component scan, like any standard Spring Boot app — this differs from services/business logic, which are wired explicitly via `@Configuration` + `@Bean` and never carry `@Component`/`@Service`.

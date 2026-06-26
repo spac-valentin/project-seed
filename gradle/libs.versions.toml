@@ -1,6 +1,7 @@
 [versions]
 archunit = "1.4.2"
 assertj = "3.27.7"
+jib = "3.5.3"
 junit = "6.1.0"
 lombok = "1.18.46"
 mapstruct = "1.6.3"
@@ -54,5 +55,6 @@ testcontainers = [
 ]
 
 [plugins]
+jib-gradle-plugin = { id = "com.google.cloud.tools.jib", version.ref = "jib" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

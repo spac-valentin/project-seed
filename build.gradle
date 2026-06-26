@@ -6,6 +6,39 @@ plugins {
 group = 'ro.vspac'
 version = '1.0-SNAPSHOT'
 
+// Spring Boot (and other) "starter" artifacts are empty aggregator POMs — the classes a
+// service actually imports live in their transitive deps. Without bundling, buildHealth
+// flags every starter as "unused" and asks for the transitive artifact to be declared
+// directly. Bundling treats the whole group as a single logical dependency instead.
+dependencyAnalysis {
+    structure {
+        bundle('spring') {
+            includeGroup('org.springframework.boot')
+            includeGroup('org.springframework')
+            includeGroup('io.micrometer')
+            includeGroup('ch.qos.logback')
+            includeGroup('org.apache.logging.log4j')
+            includeGroup('org.apache.tomcat.embed')
+            includeGroup('com.fasterxml.jackson.core')
+            includeGroup('com.fasterxml.jackson.datatype')
+            includeGroup('com.fasterxml.jackson.dataformat')
+            includeGroup('tools.jackson.core')
+            includeGroup('org.hamcrest')
+        }
+        bundle('springdoc') {
+            includeGroup('org.springdoc')
+            includeGroup('io.swagger.core.v3')
+        }
+        bundle('archunit') {
+            includeGroup('com.tngtech.archunit')
+        }
+        bundle('junit') {
+            includeGroup('org.junit.jupiter')
+            includeGroup('org.junit.platform')
+        }
+    }
+}
+
 allprojects {
     dependencyLocking {
         lockAllConfigurations()

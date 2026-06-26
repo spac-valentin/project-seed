@@ -45,7 +45,7 @@ Use Jib to build OCI images without a Dockerfile. Default image tag `account-ser
 
 ### D4. Helm chart location — per-service
 
-The chart lives at `services/account-service/deploy/helm/account-service/`, per ADR-0002 vertical-slice ownership. The chart is versioned with the code, bumped in the same PR as code changes that need a chart edit.
+The chart lives at `helm/account-service/`, per ADR-0002 vertical-slice ownership. The chart is versioned with the code, bumped in the same PR as code changes that need a chart edit.
 
 When the second service joins the repo, common templates can be factored into a library chart at `infra/helm/lib/spring-boot-service/` and both services' charts can depend on it. That refactor is **out of scope** for v1 (premature optimization for a one-service repo).
 

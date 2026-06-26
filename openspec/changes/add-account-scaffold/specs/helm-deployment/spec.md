@@ -2,7 +2,7 @@
 
 ### Requirement: Helm chart layout
 
-A Helm chart SHALL exist at `services/account-service/deploy/helm/account-service/` containing at minimum `Chart.yaml`, `values.yaml`, and the templates `_helpers.tpl`, `deployment.yaml`, `service.yaml`, `serviceaccount.yaml`, `configmap.yaml`. `Chart.yaml` MUST declare `apiVersion: v2`, `type: application`, `name: account-service`, `version: 0.1.0`, and `appVersion` matching the service's project version.
+A Helm chart SHALL exist at `helm/account-service/` containing at minimum `Chart.yaml`, `values.yaml`, and the templates `_helpers.tpl`, `deployment.yaml`, `service.yaml`, `serviceaccount.yaml`, `configmap.yaml`. `Chart.yaml` MUST declare `apiVersion: v2`, `type: application`, `name: account-service`, `version: 0.1.0`, and `appVersion` matching the service's project version.
 
 #### Scenario: Chart files present
 
@@ -11,7 +11,7 @@ A Helm chart SHALL exist at `services/account-service/deploy/helm/account-servic
 
 #### Scenario: Chart lints clean
 
-- **WHEN** `helm lint services/account-service/deploy/helm/account-service` runs
+- **WHEN** `helm lint helm/account-service` runs
 - **THEN** it exits with status `0` and reports no errors or warnings
 
 ### Requirement: Deployment renders with sensible defaults
@@ -20,7 +20,7 @@ The chart MUST render a valid `Deployment` manifest using `helm template` with n
 
 #### Scenario: Default render
 
-- **WHEN** `helm template services/account-service/deploy/helm/account-service` runs with no `--set` flags
+- **WHEN** `helm template helm/account-service` runs with no `--set` flags
 - **THEN** the rendered output contains exactly one `Deployment` with `replicas: 1`, a container with `containerPort: 8080`, `imagePullPolicy: IfNotPresent`, a `livenessProbe.httpGet.path = /actuator/health/liveness`, and a `readinessProbe.httpGet.path = /actuator/health/readiness`
 
 #### Scenario: Replica count override

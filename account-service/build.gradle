@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+    id 'io.spring.dependency-management'
+    alias(libs.plugins.jib.gradle.plugin)
+}
+
+group = 'ro.vspac'
+
+jib {
+    from {
+        image = 'eclipse-temurin:25-jre-alpine'
+    }
+    to {
+        image = 'account-service:latest'
+    }
+    container {
+        ports = ['8080']
+    }
+}
+
+// The Jib Gradle plugin does not yet support Gradle's configuration cache.
+tasks.matching { it.name.startsWith('jib') }.configureEach {
+    notCompatibleWithConfigurationCache("Jib Gradle plugin does not support Gradle's configuration cache yet")
+}
+
+dependencies {
+    implementation libs.spring.boot.starter.web
+    implementation libs.spring.boot.starter.actuator
+    implementation libs.springdoc.openapi.starter.webmvc.ui
+
+    testImplementation libs.spring.boot.starter.test
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
+    testImplementation libs.archunit
+    testImplementation libs.spring.data.commons
+}

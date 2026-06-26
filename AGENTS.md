@@ -29,6 +29,11 @@
 | **Architecture**  | Vertical slices + pure domain model (see [ADR-0002](docs/adr/0002-pragmatic-vertical-slice-architecture.md)) |
 | **API styles**    | REST + Event-driven (Pub/Sub)                      |
 
+### Services
+
+| Service           | Module path        | Purpose                                  |
+|--------------------|---------------------|-------------------------------------------|
+| `account-service`  | `account-service/`  | Scaffold runtime — `GET /api/v1/hello` sanity-check endpoint, base for upcoming account/ledger capabilities |
 
 ---
 

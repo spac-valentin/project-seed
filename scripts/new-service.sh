@@ -116,7 +116,8 @@ dependencies {
     testAnnotationProcessor libs.lombok
 
     testImplementation libs.spring.boot.starter.test
-    testImplementation libs.bundles.junit.launcher
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.platform.launcher
     testImplementation libs.bundles.mockito
     testImplementation libs.assertj.core
     testImplementation libs.archunit

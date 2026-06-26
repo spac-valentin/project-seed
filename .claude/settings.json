@@ -1,4 +1,17 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(./gradlew *:checkstyle*)",
+      "Bash(./gradlew buildHealth *)",
+      "Bash(./gradlew checkGradleVersions *)",
+      "Bash(openspec list *)",
+      "Bash(openspec status *)",
+      "Bash(openspec instructions *)",
+      "Bash(openspec apply *)",
+      "Bash(openspec review *)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {

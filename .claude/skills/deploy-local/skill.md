@@ -17,7 +17,7 @@ Deploy a service to the local OrbStack Kubernetes cluster.
 
 - OrbStack running with Kubernetes enabled
 - `nix-shell` active (provides `helm`)
-- Service has a Helm chart at `services/<service>/deploy/helm/<service>/`
+- Service has a Helm chart at `helm/<service>/`
 
 ## Steps
 
@@ -32,7 +32,7 @@ Verify: `kubectl get nodes` should show the OrbStack node.
 ### 2. Build the container image with Jib
 
 ```bash
-./gradlew :services:<service>:jibDockerBuild
+./gradlew :<service>:jibDockerBuild
 ```
 
 This builds a local Docker image tagged `<service>:latest`.
@@ -42,13 +42,13 @@ This builds a local Docker image tagged `<service>:latest`.
 First deploy:
 
 ```bash
-helm install <service> services/<service>/deploy/helm/<service>/
+helm install <service> helm/<service>/
 ```
 
 Subsequent deploys (upgrade):
 
 ```bash
-helm upgrade <service> services/<service>/deploy/helm/<service>/
+helm upgrade <service> helm/<service>/
 ```
 
 ### 4. Verify

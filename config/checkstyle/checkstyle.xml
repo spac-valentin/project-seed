@@ -45,7 +45,6 @@
             <property name="id" value="BannedLegacyDateImports"/>
             <property name="illegalPkgs" value=""/>
             <property name="illegalClasses" value="java.util.Date, java.sql.Timestamp, java.sql.Date"/>
-            <property name="message" value="Use java.time (Instant, ZonedDateTime, etc.) instead of legacy date types. See CODING.md § Date and Time."/>
         </module>
 
         <module name="SuppressWarningsHolder"/>
