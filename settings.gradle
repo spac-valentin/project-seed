@@ -29,8 +29,3 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'project-seed'
-
-include 'api:domain'
-include 'api:rest'
-include 'api:persistence'
-include 'api:sql'
