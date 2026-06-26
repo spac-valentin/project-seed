@@ -16,7 +16,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
-/** ArchUnit tests enforcing conventions from docs/conventions/CODING.md. */
+/**
+ * ArchUnit tests enforcing code conventions.
+ *
+ * <p>Rules that scan a specific package (model/, port/) or a specific element kind (fields) carry
+ * {@code .allowEmptyShould(true)}. Without it, ArchUnit fails the rule outright with "failed to
+ * check any classes" whenever nothing in scope currently matches — the normal state for a freshly
+ * scaffolded service with no persistence/messaging code yet, or even zero fields anywhere before
+ * the first feature lands. Don't remove these thinking they're leftover cruft; remove them only if
+ * you also intentionally want the rule to fail loudly on an empty scope.
+ */
 @AnalyzeClasses(
     packages = "ro.vspac.accountservice",
     importOptions = ImportOption.DoNotIncludeTests.class)
@@ -56,7 +65,8 @@ class ConventionArchTest {
       noFields()
           .should()
           .beAnnotatedWith(Autowired.class)
-          .as("Use constructor injection, not field injection (@Autowired on fields)");
+          .as("Use constructor injection, not field injection (@Autowired on fields)")
+          .allowEmptyShould(true);
 
   // --- No @Component/@Service scanning ---
 
@@ -81,7 +91,8 @@ class ConventionArchTest {
       noFields()
           .should()
           .haveRawType(Optional.class)
-          .as("Optional must only be used as return type, not as a field");
+          .as("Optional must only be used as return type, not as a field")
+          .allowEmptyShould(true);
 
   // --- Outbound ports must be suffixed with Port ---
 

@@ -44,3 +44,6 @@ bin/
 
 ### Nix ###
 .nix-*
+
+### Claude Code ###
+.claude/memories/

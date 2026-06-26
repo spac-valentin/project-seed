@@ -112,14 +112,14 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 
 ## Code Quality & Linting
 
-| Tool | Command | What it does |
-|------|---------|-------------|
-| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format) |
-| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/` |
-| **ArchUnit** | runs with `./gradlew test` | Architecture rule enforcement — template in `config/archunit/` |
-| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies |
-| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle` |
-| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + version check |
+| Tool | Command | What it does                                                                                                                                                                                                                                                   |
+|------|---------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format)                                                                                                                                                                                                                          |
+| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/`                                                                                                                                                                               |
+| **ArchUnit** | runs with `./gradlew test` | Architecture rule enforcement — template in `config/archunit/`                                                                                                                                                                                                 |
+| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies                                                                                                                                                                                                                       |
+| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle`                                                                                                                                                                                                                    |
+| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + Build Health + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)). Don't run the individual Gradle tasks above by hand as a substitute; if a check is missing from this script, add it there. |
 
 ### Git Hooks
 

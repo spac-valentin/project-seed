@@ -77,8 +77,7 @@ the cache repo-wide. See [[scaffold-tooling-fixes]].
 
 Runs Spotless + Checkstyle + the Gradle version check. Skips the Java/Gradle steps entirely if `git status`
 shows no dirty `.java` or `build.gradle` files (so doc-only edits don't trigger a Gradle invocation) unless
-`--force` is passed. Wired as a `PostToolUse` hook in [.claude/settings.json](../../.claude/settings.json) — it
-runs automatically after every `Write`/`Edit`/`MultiEdit` in a Claude Code session.
+`--force` is passed. Wired as a `Post` hook in [.claude/settings.json](../../.claude/settings.json)
 
 ## scripts/check-gradle-versions.sh
 

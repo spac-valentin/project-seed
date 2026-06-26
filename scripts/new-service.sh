@@ -102,24 +102,12 @@ group = 'ro.vspac'
 
 dependencies {
     implementation libs.spring.boot.starter.web
-    implementation libs.spring.boot.starter.validation
     implementation libs.spring.boot.starter.actuator
     implementation libs.springdoc.openapi.starter.webmvc.ui
-
-    implementation libs.mapstruct
-    annotationProcessor libs.mapstruct.processor
-
-    compileOnly libs.lombok
-    annotationProcessor libs.lombok
-
-    testCompileOnly libs.lombok
-    testAnnotationProcessor libs.lombok
 
     testImplementation libs.spring.boot.starter.test
     testImplementation libs.junit.jupiter
     testRuntimeOnly libs.junit.platform.launcher
-    testImplementation libs.bundles.mockito
-    testImplementation libs.assertj.core
     testImplementation libs.archunit
     testImplementation libs.spring.data.commons
 }
@@ -230,3 +218,7 @@ echo "Done. Next steps:"
 echo "  1. Replace src/main/java/$PACKAGE_PATH/_feature_placeholder/ with your first feature package."
 echo "  2. Commit the generated gradle.lockfile alongside the rest of the scaffold."
 echo "  3. Verify: ./gradlew $SERVICE_NAME:build"
+echo "  4. The generated build.gradle is intentionally minimal — add Lombok, MapStruct,"
+echo "     spring-boot-starter-validation, Mockito, or AssertJ (via gradle/libs.versions.toml,"
+echo "     never raw coordinates) only when your first feature actually needs them. Pre-declaring"
+echo "     unused deps makes './gradlew buildHealth' flag them as dead weight from day one."

@@ -16,7 +16,11 @@ Deploy a service to the local OrbStack Kubernetes cluster.
 ## Prerequisites
 
 - OrbStack running with Kubernetes enabled
-- `nix-shell` active (provides `helm`)
+- `helm` comes from [shell.nix](../../../shell.nix) (`pkgs.kubernetes-helm`) — **never** invoke it via a
+  hardcoded `/nix/store/...` path or any other `helm` that happens to be on `PATH`. There's no `.envrc`/direnv
+  in this repo, so `helm` is not just "available" in a normal shell — every invocation **must** go through
+  `nix-shell --run "helm ..."` (quote the whole command as one argument). `kubectl` and `docker` are not
+  nix-provided here (OrbStack puts them on `PATH` directly) and are invoked bare.
 - Service has a Helm chart at `helm/<service>/`
 
 ## Steps
@@ -42,13 +46,13 @@ This builds a local Docker image tagged `<service>:latest`.
 First deploy:
 
 ```bash
-helm install <service> helm/<service>/
+nix-shell --run "helm install <service> helm/<service>/"
 ```
 
 Subsequent deploys (upgrade):
 
 ```bash
-helm upgrade <service> helm/<service>/
+nix-shell --run "helm upgrade <service> helm/<service>/"
 ```
 
 ### 4. Verify
@@ -62,7 +66,7 @@ curl http://localhost:8080/api/v1/hello
 ## Teardown
 
 ```bash
-helm uninstall <service>
+nix-shell --run "helm uninstall <service>"
 ```
 
 ## Troubleshooting
@@ -70,3 +74,4 @@ helm uninstall <service>
 - Pod not starting → `kubectl describe pod <pod-name>` + `kubectl logs <pod-name>`
 - Image not found → ensure `jibDockerBuild` completed, check `docker images | grep <service>`
 - Context wrong → `kubectl config get-contexts` to list, `kubectl config use-context orbstack` to switch
+- `helm lint`/`helm template` (e.g. while authoring a chart) follow the same rule: `nix-shell --run "helm lint helm/<service>"`, never a direct store path.

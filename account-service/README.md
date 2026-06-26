@@ -15,6 +15,9 @@ step that differs by tool — OrbStack shares its image store with `docker build
 extra load step is needed there; other tools require an explicit "load image into cluster" step (e.g. `kind load
 docker-image account-service:latest --name <cluster>` or `minikube image load account-service:latest`).
 
+`helm` comes from [shell.nix](../shell.nix) (`pkgs.kubernetes-helm`), not a system install — always invoke it via
+`nix-shell --run "helm ..."`, never a bare `helm` or a hardcoded `/nix/store/...` path.
+
 1. **Build the image:**
 
    ```bash
@@ -34,7 +37,7 @@ docker-image account-service:latest --name <cluster>` or `minikube image load ac
 3. **Install the chart:**
 
    ```bash
-   helm install account-service ../helm/account-service
+   nix-shell --run "helm install account-service ../helm/account-service"
    ```
 
 4. **Port-forward and call the endpoint:**
@@ -50,14 +53,14 @@ docker-image account-service:latest --name <cluster>` or `minikube image load ac
 Uninstall:
 
 ```bash
-helm uninstall account-service
+nix-shell --run "helm uninstall account-service"
 ```
 
 Rolling redeploy after a code change (rebuild the image, then upgrade the release in place):
 
 ```bash
 ./gradlew :account-service:jibDockerBuild
-helm upgrade account-service ../helm/account-service
+nix-shell --run "helm upgrade account-service ../helm/account-service"
 ```
 
 ## API docs

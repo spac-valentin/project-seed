@@ -17,7 +17,7 @@ This skill creates a new Spring Boot microservice by running `scripts/new-servic
 ## What the script does
 
 1. Creates the **vertical-slice** directory structure (`model/`, `port/`, `persistence/`, `messaging/`, `exception/`, `config/`, plus a `.gitkeep`'d placeholder feature package).
-2. Generates a `build.gradle` applying the `org.springframework.boot` and `io.spring.dependency-management` plugins, plus standard dependencies (Spring Boot starters, Lombok, MapStruct, SLF4J, JUnit, Mockito, AssertJ, ArchUnit).
+2. Generates a `build.gradle` applying the `org.springframework.boot` and `io.spring.dependency-management` plugins, plus the minimal dependency set every service needs from minute one: Spring Boot web/actuator/springdoc starters, plus JUnit/ArchUnit/spring-data-commons for the generated test. **Lombok, MapStruct, `spring-boot-starter-validation`, Mockito, and AssertJ are deliberately *not* pre-declared** — add them when the first real feature needs them. (Pre-declaring unused deps makes `./gradlew buildHealth` flag them as dead weight; see [[scaffold-tooling-fixes]] in the wiki for why this changed.)
 3. Generates `<Service>Application.java` and a minimal `src/main/resources/application.yml`.
 4. Registers the new module in `settings.gradle` and generates `gradle.lockfile`.
 5. Creates `ConventionArchTest.java` from the template in `config/archunit/`.
@@ -39,4 +39,6 @@ Show the script output to the user. If the script exits with an error (name alre
 ## After running
 
 Remind the user to **commit the generated `gradle.lockfile`** alongside the rest of the scaffold — it is required for the dependency-locking enforcement configured in the root `build.gradle`.
+
+When the first real feature is added, add only the dependencies it actually needs (Lombok, MapStruct, `spring-boot-starter-validation`, Mockito, AssertJ, etc.) via `gradle/libs.versions.toml` — never raw coordinates in `build.gradle`. Don't restore the full pre-declared set "just in case"; that's exactly what made `buildHealth` unhappy before.
 

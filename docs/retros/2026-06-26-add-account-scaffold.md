@@ -15,7 +15,7 @@ change (one controller, one endpoint, one Helm chart).
 |---|----------|-----------------|------------|--------------|
 | 1 | Module/chart path: root-level (`account-service/`, `helm/account-service/`) vs OpenSpec-artifact-assumed (`services/account-service/`, `services/account-service/deploy/helm/...`) | `scripts/new-service.sh` and `helm/README.md` scaffold at repo root; the proposal/design/specs/tasks for this change assumed a `services/` prefix that doesn't exist anywhere in the repo | Followed existing tooling; rewrote the path references in `proposal.md`, `design.md`, `tasks.md`, `specs/helm-deployment/spec.md`, and `.claude/skills/deploy-local/skill.md` | Yes |
 | 2 | Controller wiring: keep `@RestController` + default component scan vs explicit `@Bean` registration with scan exclusion filters | [controllers.md](../../.claude/rules/controllers.md) said "no `@Component`/`@Controller`/`@RestController` scanning — wire via `@Configuration` + `@Bean`", which is not literally satisfiable (Spring MVC needs the annotation for handler-mapping detection) and isn't what the ArchUnit template actually enforces (only `@Component`/`@Service` are banned) | Kept `@RestController` + default scan; reworded controllers.md to remove the contradiction | Yes |
-| 3 | ArchUnit rules failing with `AssertionError: ... failed to check any classes` on `model/`, `port/` etc. | Those packages only contain `.gitkeep` — no classes — in a scaffold with no persistence/messaging yet; ArchUnit's `failOnEmptyShould` defaults to `true` | Added `.allowEmptyShould(true)` to the 4 affected rules in the template, regenerated account-service's copy | No (unambiguous bug) |
+| 3 | ArchUnit rules failing with `AssertionError: ... failed to check any classes` on `model/`, `port/` etc. | Those packages only contain `.gitkeep` — no classes — in a scaffold with no persistence/messaging yet; ArchUnit's `failOnEmptyShould` defaults to `true` | Added `.allowEmptyShould(true)` to the 4 affected rules in the template, regenerated account-service's copy. **Follow-up (2026-06-26):** running the trimmed `new-service.sh` against a fully empty scaffold (no feature code at all) surfaced the same failure on two more rules — `no_field_injection` and `no_optional_fields` — since their `noFields()` predicate has no package scope and a brand-new service has zero fields anywhere. Fixed the same way; verified with a throwaway scaffold, then removed it. | No (unambiguous bug) |
 | 4 | `checkstyleMain` failing outright: `cannot initialize module IllegalImport - Property 'message' does not exist` | `checkstyle.xml`'s `IllegalImport` module had a `message` property that module doesn't support; nothing had ever run `checkstyleMain` against real Java before | Removed the unsupported property | No (unambiguous bug) |
 | 5 | `buildHealth` flagging Spring Boot starters as "unused, declare transitive artifact directly" | Starters are empty aggregator POMs; the dependency-analysis plugin's heuristics don't know that without help | Added `dependencyAnalysis { structure { bundle(...) } }` in root `build.gradle` for spring/springdoc/archunit/junit groups | No (documented standard fix) |
 | 6 | `buildHealth` flagging Lombok, MapStruct (+processors), `spring-boot-starter-validation` as genuinely unused | `new-service.sh` pre-declares these for every new service in anticipation of near-term use; this Hello-only scaffold doesn't exercise any of them | Trimmed them from `account-service/build.gradle` (per your choice); `scripts/new-service.sh`'s template was deliberately **not** changed, so future scaffolds will hit the same fork | Yes |
@@ -38,55 +38,61 @@ OpenSpec proposal being authored without grounding it in the actual scaffolding 
 
 ## Suggested improvements
 
-### 1. Add a scaffold smoke test (highest leverage)
+### 1. Add a scaffold smoke test (highest leverage) — intentionally not done
 Bugs #3, #4, and the #5/#6 tension would all have surfaced automatically, before any real feature work, if
 something ran `scripts/new-service.sh <throwaway-name>` and then `test`, `checkstyleMain`, `buildHealth`, and
-`spotlessCheck` against the freshly generated module — then tore it down. Suggest a
-`scripts/verify-scaffold.sh` (or a periodic CI job) that does exactly this. This is the single change most
-likely to prevent a repeat of this retro for the *next* repo-wide tooling change.
+`spotlessCheck` against the freshly generated module — then tore it down. A `scripts/verify-scaffold.sh` (or a
+periodic CI job) doing exactly this would be the single change most likely to prevent a repeat of this retro
+for the *next* repo-wide tooling change. **Explicitly excluded from the 2026-06-26 follow-up pass** — left for
+a future decision rather than built speculatively.
 
-### 2. Resolve the `new-service.sh` buildHealth tension explicitly
-Right now, `scripts/new-service.sh` pre-declares Lombok/MapStruct/validation for every new service, which
-guarantees a "dirty" `buildHealth` until the first real feature lands (confirmed acceptable for this change,
-but it'll resurface for the next scaffolded service). Pick one and document it in
-[new-service skill.md](../../.claude/skills/new-service/SKILL.md):
-- **(a)** Trim the script's default dependency set to only what a bare Hello-style scaffold uses, and
-  document "add Lombok/MapStruct/validation when you add your first feature that needs them" — keeps
-  `buildHealth` clean from minute one (consistent with how this change resolved it for `account-service`).
-- **(b)** Keep pre-declaring, but have the script also emit a commented `dependencyAnalysis { issues {
-  onUnusedDependencies { exclude(...) } } }` block explaining why, so `buildHealth` doesn't flag intentional
-  pre-declarations as bugs.
+### 2. Resolve the `new-service.sh` buildHealth tension explicitly — done 2026-06-26
+Took option (a): trimmed `scripts/new-service.sh`'s generated `build.gradle` to only what a bare Hello-style
+scaffold uses (Spring Boot web/actuator/springdoc, JUnit/ArchUnit/spring-data-commons for the generated test).
+Lombok, MapStruct, `spring-boot-starter-validation`, Mockito, and AssertJ are no longer pre-declared — the
+script's own "Next steps" output and [new-service SKILL.md](../../.claude/skills/new-service/SKILL.md) now say
+to add them when the first feature that needs them lands. Verified by scaffolding a throwaway service and
+confirming `buildHealth` came back clean except for two items that resolve naturally once any real
+feature/test exists (`springdoc` and `junit-jupiter` only count as "used" once something actually calls
+`@Operation`/`@Test`) — acceptable, not worth chasing further.
 
-Recommend (a) for consistency with what this change just did.
+### 3. Document the bundle pattern in `build-gradle.md` — done 2026-06-26
+Added a note to [build-gradle.md](../../.claude/rules/build-gradle.md) pointing at root `build.gradle`'s
+`dependencyAnalysis { structure { bundle(...) } }` block and explaining when to extend an existing bundle vs.
+add a new one for the next "starter"-shaped dependency. Also documented the Jib/configuration-cache
+workaround there, and the "don't pre-declare for later" policy from item 2.
 
-### 3. Document the bundle pattern in `build-gradle.md`
-The `dependencyAnalysis { structure { bundle(...) } }` fix for Spring-Boot-starter false positives
-(root `build.gradle`) is non-obvious and will need extending the next time a new "starter"-shaped dependency
-(Postgres driver + Testcontainers, a Pub/Sub client, etc.) is added. Add a short note to
-[build-gradle.md](../../.claude/rules/build-gradle.md) pointing future contributors at the existing bundles
-and explaining when/why to extend them.
+### 4. Audit the remaining untested rule files — done 2026-06-26
+Re-read `services.md`, `persistence-adapters.md`, `messaging-adapters.md`, `domain-model.md`, and
+`outbound-ports.md` with the same scrutiny that caught the `controllers.md` issue. Found one real instance of
+the same bug class: `persistence-adapters.md` said persistence-layer beans are "wired via `@Configuration` +
+`@Bean`, not `@Component`/`@Repository` scanning" — but Spring Data JPA repository *interfaces* aren't `@Bean`
+wired at all; they're discovered via `@EnableJpaRepositories`' interface-scanning, a third mechanism distinct
+from both classpath stereotype-scanning and manual bean definition. Fixed the rule to distinguish Spring Data
+repository interfaces (interface-scanned, don't hand-write a `@Bean`) from hand-written adapter classes
+(explicitly `@Bean`-wired, no stereotype annotation). `services.md`, `messaging-adapters.md`,
+`domain-model.md`, and `outbound-ports.md` make no claims that turned out to be unachievable — left as-is.
+Since there's still no real persistence/messaging code in the repo, this was a desk-check, not a
+code-verified fix like `controllers.md`'s was — re-verify against real code once `add-list-accounts` (the
+first change with a JPA repository) lands.
 
-### 4. Audit the remaining untested rule files
-`controllers.md` turned out to assert something not literally satisfiable, and was only caught because this
-change wrote the first controller. `services.md`, `persistence-adapters.md`, and `messaging-adapters.md`
-make similarly confident claims that have **never been checked against real code** (no service, no
-persistence, no messaging exists yet). Suggest: when the *next* change introduces the first real
-service-layer class, persistence adapter, or messaging adapter, do the same kind of quick sanity pass on the
-corresponding rule file before treating it as settled — don't assume untested prose is correct just because
-it reads cleanly.
+Also found, while verifying item 2 against a throwaway scaffold: `no_field_injection` and `no_optional_fields`
+in the ArchUnit template have the exact same "failed to check any classes" failure mode as the four rules
+fixed during the original implementation, because their `noFields()` predicate isn't package-scoped and a
+brand-new service has zero fields anywhere. Fixed the same way (`.allowEmptyShould(true)`).
 
-### 5. Ground OpenSpec proposals in actual scaffolding tooling
-The `services/` vs root-level path mismatch happened because the proposal was written without checking
-`scripts/new-service.sh` or `helm/README.md`. Suggest adding a step to the `openspec-propose` skill (or its
-prompt template): before finalizing a proposal that scaffolds a new module/chart, grep the repo for existing
-scaffolding scripts and READMEs relevant to the proposed change, and align paths/conventions with what they
-actually produce.
+### 5. Ground OpenSpec proposals in actual scaffolding tooling — done 2026-06-26
+Added a step to both `.claude/skills/openspec-propose/SKILL.md` and `.claude/commands/opsx/propose.md` (the
+two openspec-CLI-generated entry points for this skill): when an artifact scaffolds a new module/service/
+chart, grep the repo for existing scaffolding scripts and READMEs relevant to it and align paths/conventions
+with what they actually produce, before finalizing the proposal. Note: both files carry a `generatedBy`
+marker from the `openspec` CLI tool — a future `openspec` sync could overwrite this edit; re-apply if so.
 
-### 6. Small fixes worth doing opportunistically
-- [helm-charts.md](../../.claude/rules/helm-charts.md) states every chart has `values-<env>.yaml`; relax the
-  wording to "as needed" so it doesn't read as a hard requirement the first real chart already violates.
-- [README.md](../../README.md) links to `docs/runbooks/TEMPLATE.md`, which doesn't exist — pre-existing
-  broken link, unrelated to this change but found while exploring it.
-- Comment in `config/archunit/ConventionArchTest.java.template` explaining *why* the four rules have
-  `.allowEmptyShould(true)`, so a future contributor adding the first real `model`/`port` class doesn't
-  "helpfully" revert it thinking it's leftover cruft.
+### 6. Small fixes worth doing opportunistically — done 2026-06-26
+- [helm-charts.md](../../.claude/rules/helm-charts.md) relaxed: `values-<env>.yaml` is now "as needed," not
+  implied-mandatory.
+- `docs/runbooks/TEMPLATE.md` created — the link was broken not because the directory was abandoned, but
+  because several *future* OpenSpec changes (`add-reconciliation`, `add-reverse-entry`) already plan to write
+  `docs/runbooks/account-service-on-call.md` against a template that never existed yet.
+- The `config/archunit/ConventionArchTest.java.template` comment explaining `.allowEmptyShould(true)` was
+  already added during the original implementation session; confirmed present.

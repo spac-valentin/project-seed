@@ -28,12 +28,13 @@ paths:
 - "Parse, don't validate": define types that make illegal state unrepresentable; validate/parse at the adapter boundary so the domain only sees well-formed types.
 - Prefer unchecked exceptions. Use checked exceptions only when the caller can and should handle the condition.
 - Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base; map to an RFC 9457 Problem Details response in `@ControllerAdvice`/`@ExceptionHandler` — see [.claude/rules/controllers.md](controllers.md).
-- Annotate non-null fields/params with `@NonNull` — the annotation is the contract, no redundant defensive null checks in internal code.
+- Annotate non-null fields/params with `@NonNull` — the annotation is the contract, no redundant defensive null checks in internal code. Put it on the field itself, not on a constructor parameter.
 
 ## Dependency injection
 
 - Constructor injection only — never field or setter injection (`@Autowired` on fields is ArchUnit-banned).
 - Omit `@Autowired` when the class has a single constructor.
+- Use Lombok's `@RequiredArgsConstructor` instead of hand-writing a constructor whose only logic is binding parameters to fields.
 - Wire beans in `@Configuration` classes with `@Bean` methods — **no `@Component`/`@Service` scanning** (ArchUnit-banned).
 
 ## Logging
