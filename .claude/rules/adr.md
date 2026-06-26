@@ -13,4 +13,4 @@ An ADR is required for:
 
 Every ADR has exactly three sections: `## Context` (why the decision was needed), `## Decision` (what was decided), `## Consequences` (trade-offs, future constraints).
 
-Use `adr-new "<title>"` from inside the Nix shell (`nix-shell`) to create a numbered ADR in `docs/adr/`. The path is configured in `.adr-dir` and consumed by `adr-tools`.
+Use `adr new "<title>"` from inside the Nix shell (`nix-shell`) to create a numbered ADR in `docs/adr/`. The path is configured in `.adr-dir` and consumed by `adr-tools`.
