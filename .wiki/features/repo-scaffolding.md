@@ -69,5 +69,4 @@ helpers) exist as empty directories (`.gitkeep` only) — invisible to Gradle un
 the module is registered in `settings.gradle`. See [[coding-conventions]] for the "no domain logic in shared"
 rule.
 
-See [[build-quality-tooling]] for the lint/format/test pipeline every scaffolded module inherits, and
-[[gem-agent-system]] for the AI-agent orchestration layer that sits on top of all of this.
+See [[build-quality-tooling]] for the lint/format/test pipeline every scaffolded module inherits.
