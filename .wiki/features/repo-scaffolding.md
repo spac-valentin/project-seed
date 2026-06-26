@@ -16,8 +16,10 @@ updated_at: "2026-06-26"
 
 # Repo Scaffolding
 
-`project-seed` is a starter mono-repo for Java 25 / Spring Boot 4.1 microservices — currently **no service code is
-committed**; everything is template/tooling plus the [[account-service-plan|planned account-service]].
+`project-seed` is a starter mono-repo for Java 25 / Spring Boot 4.1 microservices. `account-service` (see
+[[account-service-hello-endpoint]]) is the first service built from this scaffolding — it lives at the **repo
+root** (`account-service/`, not under a `services/` directory; that path never existed in the tooling, only in
+an early draft of the OpenSpec proposal that was corrected during implementation).
 [AGENTS.md](../../AGENTS.md) is the canonical guide for both humans and AI agents (read before changing anything).
 
 ## Scaffolding a new service
@@ -31,7 +33,11 @@ bash scripts/new-service.sh <service-name>   # or invoke the `new-service` skill
 1. Creates the vertical-slice directories (`model`, `port`, `persistence`, `messaging`, `exception`, `config`,
    plus a `_feature_placeholder` to be renamed) — see [[vertical-slice-architecture]].
 2. Generates `build.gradle` (Spring Boot starters, Lombok, MapStruct, JUnit/Mockito/AssertJ/ArchUnit) — version
-   refs only, never hardcoded coordinates (see [[coding-conventions]]).
+   refs only, never hardcoded coordinates (see [[coding-conventions]]). This default set is deliberately
+   forward-looking (pre-declares deps a service will likely need soon); `./gradlew buildHealth` will flag
+   most of them as unused until the service's first real feature actually exercises them — see
+   [[scaffold-tooling-fixes]] for how `account-service` resolved this tension for itself (trimmed to only
+   what it uses; the script's defaults were intentionally left as-is for future services).
 3. Generates `<Service>Application.java` and `application.yml` (profiles `local`/`test`/`prod`).
 4. Registers the module in `settings.gradle` and runs `./gradlew :<service>:dependencies --write-locks`.
 5. Stamps `config/archunit/ConventionArchTest.java.template` into the new module's
@@ -43,10 +49,11 @@ The `new-service` skill wraps the same script and additionally tells the agent t
 ## Local deployment
 
 The `deploy-local` skill drives a service onto a local OrbStack Kubernetes cluster: `kubectl config use-context
-orbstack` → `./gradlew :services:<service>:jibDockerBuild` (no Dockerfile — Jib) → `helm install`/`upgrade` against
-`services/<service>/deploy/helm/<service>/`. Helm charts are one-per-service
-([helm/README.md](../../helm/README.md) — none exist yet, the convention is documented ahead of the first
-chart, which will land with `add-account-scaffold`, see [[account-service-plan]]).
+orbstack` → `./gradlew :<service>:jibDockerBuild` (no Dockerfile — Jib) → `helm install`/`upgrade` against
+`helm/<service>/`. Helm charts are one-per-service, at the **repo root** under `helm/`
+([helm/README.md](../../helm/README.md)) — `helm/account-service/` is the first one, verified end-to-end
+(`helm lint`, `helm template`, and a real install → port-forward → curl round trip on OrbStack's Kubernetes).
+See [[account-service-hello-endpoint]].
 
 ## CI
 

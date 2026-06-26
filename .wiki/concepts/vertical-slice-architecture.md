@@ -73,5 +73,13 @@ A feature PR typically touches 2–4 files in one package. AI agents find all re
 place. Less structural enforcement means feature-boundary judgment relies on code review rather than the package
 layout itself.
 
-See [[account-service-plan]] for the first real application of this architecture (still unimplemented — planning
-only) and [[repo-scaffolding]] for how a new service is generated.
+See [[account-service-plan]] for the first real application of this architecture — `account-service`'s
+`hello/` feature package (`HelloController` + `HelloResponse`) is implemented, see
+[[account-service-hello-endpoint]] — and [[repo-scaffolding]] for how a new service is generated.
+
+Note: controllers carry `@RestController` and are picked up by Spring Boot's default component scan, like any
+standard Spring Boot app — this differs from services/business logic (and from `config/`'s wiring), which are
+always wired explicitly via `@Configuration` + `@Bean` and never carry `@Component`/`@Service`. An earlier
+draft of `.claude/rules/controllers.md` stated controllers were *also* scan-excluded, which isn't literally
+possible (Spring MVC's handler-mapping needs the annotation) and wasn't what ArchUnit actually enforces; this
+was corrected once the first controller in the repo was written. See [[scaffold-tooling-fixes]].

@@ -30,8 +30,11 @@ matching file. The authoritative source documents are listed in
 - `Optional` is return-type only, never a field/param/collection element (ArchUnit-banned as a field).
 - `java.time` exclusively (`Instant` for domain models, UTC); legacy `java.util.Date`/`java.sql.Date/Timestamp`
   are checkstyle-banned.
-- Constructor injection only; no field/setter `@Autowired`; beans wired via `@Configuration`+`@Bean`, never
-  `@Component`/`@Service` scanning (ArchUnit-enforced — see [[vertical-slice-architecture]]).
+- Constructor injection only; no field/setter `@Autowired`. Services/business logic are wired via
+  `@Configuration`+`@Bean`, never `@Component`/`@Service` scanning (ArchUnit-enforced — see
+  [[vertical-slice-architecture]]). Controllers are the one exception: they carry `@RestController` and rely
+  on Spring Boot's default component scan, since Spring MVC's handler-mapping detection requires the
+  annotation on the class regardless of how the bean entered the context.
 - SLF4J only, never `System.out`/`System.err`/`java.util.logging`.
 - Javadoc on public APIs; otherwise no comments unless the *why* is non-obvious.
 

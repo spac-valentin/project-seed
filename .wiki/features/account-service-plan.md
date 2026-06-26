@@ -21,9 +21,11 @@ source_paths:
 
 # account-service Build Plan
 
-**Status: planning only — no `services/` directory or Java code exists in the repo yet.** Everything below is an
-OpenSpec change under [openspec/changes/](../../openspec/changes/), each its own `.openspec.yaml` + `proposal.md`
-+ `design.md` + `tasks.md` + `specs/<capability>/spec.md`. The domain rationale was originally written as one
+**Status: change #1 (`add-account-scaffold`) is implemented** — `account-service/` exists at the repo root
+with a working `GET /api/v1/hello` endpoint and a Helm chart, verified end-to-end on a local cluster. See
+[[account-service-hello-endpoint]]. Changes #2–13 below are still planning-only. Everything is an OpenSpec
+change under [openspec/changes/](../../openspec/changes/), each its own `.openspec.yaml` + `proposal.md` +
+`design.md` + `tasks.md` + `specs/<capability>/spec.md`. The domain rationale was originally written as one
 large proposal ([openspec/changes/_superseded/add-account-service/](../../openspec/changes/_superseded/add-account-service/),
 see [[banking-ledger-design]]) and then split per the repo's "make the change easy, then make the easy change"
 rule in [openspec/config.yaml](../../openspec/config.yaml): infra prerequisites ship as their own change before
@@ -31,10 +33,13 @@ the feature that needs them, and each change must independently deliver one obse
 
 ## Sequencing (each depends on the previous landing first)
 
-1. **add-account-scaffold** — the prerequisite every later change builds on: `services/account-service/` module
-   via the [new-service skill](repo-scaffolding.md), one endpoint (`GET /api/v1/hello`), Jib image, Helm chart
-   (`Deployment`/`Service`/`ServiceAccount`/`ConfigMap`, no Ingress/HPA/PDB/Secret). No DB, no Pub/Sub. Ships when
-   `helm install` + `curl /api/v1/hello` works on a local cluster.
+1. **add-account-scaffold** (implemented) — the prerequisite every later change builds on: `account-service/`
+   module via the [new-service skill](repo-scaffolding.md) (root-level, not under a `services/` directory —
+   the proposal's draft path was corrected during implementation), one endpoint (`GET /api/v1/hello`), Jib
+   image, Helm chart at `helm/account-service/` (`Deployment`/`Service`/`ServiceAccount`/`ConfigMap`, no
+   Ingress/HPA/PDB/Secret). No DB, no Pub/Sub. Verified: `helm install` + `curl /api/v1/hello` returns
+   `200 {"message":"Hello"}` on a local OrbStack cluster. See [[account-service-hello-endpoint]] and
+   [[scaffold-tooling-fixes]] for the shared-tooling bugs this first implementation surfaced.
 2. **add-list-accounts** — first real endpoint, `GET /api/v1/accounts` (`Pageable`, filters). Drags in Postgres,
    Flyway, the `account` table (with columns later changes will need, to avoid migration churn), JPA repository,
    `AccountPersistencePort`, RFC 9457 error handling, `GlobalExceptionHandler`.

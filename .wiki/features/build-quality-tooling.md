@@ -8,6 +8,7 @@ source_paths:
   - "gradle/libs.versions.toml"
   - "scripts/lint.sh"
   - "scripts/check-gradle-versions.sh"
+  - "scripts/new-service.sh"
   - "config/checkstyle/checkstyle.xml"
   - "config/archunit/ConventionArchTest.java.template"
   - "shell.nix"
@@ -30,13 +31,24 @@ Root tasks:
 - `checkGradleVersions` — runs `scripts/check-gradle-versions.sh`.
 
 `settings.gradle` registers the `com.autonomousapps.build-health` plugin repo-wide (`./gradlew buildHealth`
-detects unused/misconfigured deps) and currently has no `include`d service modules.
+detects unused/misconfigured deps) and `include`s `account-service`, the first registered module.
+
+Root `build.gradle` also configures `dependencyAnalysis { structure { bundle(...) } }` for four groups
+(`spring`, `springdoc`, `archunit`, `junit`). Spring Boot "starters" (and similar aggregator POMs like
+`archunit-junit5`, `junit-jupiter`) are empty — the classes a service imports live in their transitive deps —
+so without bundling, `buildHealth` flags every starter as "unused" and asks for the transitive artifact to be
+declared directly instead. Bundling treats each group as one logical dependency, so declaring the starter
+satisfies usage of anything transitively in its bundle. See [[scaffold-tooling-fixes]] for how this was
+discovered (account-service is the first module `buildHealth` ever ran against).
 
 ## Checkstyle bans (config/checkstyle/checkstyle.xml)
 
 Regex-based checks at `error` severity: `System.out`/`System.err`, Lombok `@Data`/`@Value`/`@Getter`/`@Setter`,
 and `java.util.Date`/`java.sql.Date`/`java.sql.Timestamp` imports. These back the Lombok and date rules in
-[[coding-conventions]].
+[[coding-conventions]]. The legacy-date-imports check (`IllegalImport`) no longer sets a `message` property —
+that module doesn't support one, and the unsupported property broke `checkstyleMain` outright for every Java
+file in the repo until `account-service` (the first Java module ever checkstyled here) caught it. See
+[[scaffold-tooling-fixes]].
 
 ## ArchUnit convention template
 
@@ -46,6 +58,20 @@ substituted via `sed`). Enforces: domain model purity (no Spring/JPA/validation 
 must not depend on `persistence/`/`messaging/`/`config/`, no field injection, no `@Component`/`@Service`
 scanning, no `Optional` fields, `port/` classes suffixed `Port`, no `Pageable` in `model/`, no standard-stream
 access, no `java.util.logging`.
+
+The four rules that scan a specific package (`model/` x2, `port/` x2) carry `.allowEmptyShould(true)` —
+without it, ArchUnit fails the rule outright with "failed to check any classes" when that package has no
+classes yet (e.g. a fresh scaffold with no persistence/messaging code), which is the normal state for a
+service that hasn't grown into every layer yet. See [[scaffold-tooling-fixes]].
+
+## Container images: Jib
+
+`gradle/libs.versions.toml` has a `jib-gradle-plugin` alias (`com.google.cloud.tools.jib`); services apply it
+via `alias(libs.plugins.jib.gradle.plugin)` and configure `from.image`/`to.image`/`container.ports` directly
+in their own `build.gradle` (no Dockerfile). The Jib Gradle plugin does not yet support Gradle's configuration
+cache (`org.gradle.configuration-cache=true` is set repo-wide in `gradle.properties`) — every `jib*` task must
+be marked `notCompatibleWithConfigurationCache(...)` in the service's `build.gradle`, rather than disabling
+the cache repo-wide. See [[scaffold-tooling-fixes]].
 
 ## scripts/lint.sh
 
