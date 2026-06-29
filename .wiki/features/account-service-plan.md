@@ -66,7 +66,7 @@ the feature that needs them, and each change must independently deliver one obse
 13. **add-reconciliation** — nightly read-only sum/chain check job; the last operational safety net.
 
 See [[banking-ledger-design]] for the cross-cutting domain decisions (idempotency, outbox, ledger sequencing,
-overdraft interest, reconciliation) and [[account-service-deferred]] for what's explicitly out of v1 scope.
+overdraft interest, reconciliation).
 
 ## Process
 

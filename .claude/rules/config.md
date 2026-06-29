@@ -10,5 +10,3 @@ paths:
   ```java
   @EnableJpaRepositories(basePackages = "ro.vspac.<service>.persistence")
   ```
-- Wired classes (services, adapters) carry no `@Component`/`@Service`/`@Repository` annotation — the `@Bean` method in `config/` is the sole registration point.
-- Constructor injection only in `@Configuration` classes — no `@Autowired` on fields.

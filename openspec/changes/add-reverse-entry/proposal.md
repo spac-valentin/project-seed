@@ -28,4 +28,4 @@ After credit + debit, real money moves. When a money movement is wrong (operator
 - **New feature package**: `reverseentry/`.
 - **New error type**: `AlreadyReversedException`.
 - **New Micrometer metric**: `account.reversal.count` (counter, tag `outcome`).
-- **New runbook section**: how to handle `account.closed_with_residual` and `account.reversal_overdraft_breach` alerts (operator workflows deferred — see [notes/account-service-deferred.md §16](../../notes/account-service-deferred.md)).
+- **New runbook section**: how to handle `account.closed_with_residual` and `account.reversal_overdraft_breach` alerts (operator workflows deferred).

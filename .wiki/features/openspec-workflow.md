@@ -55,4 +55,4 @@ apply to any future service added to the repo.
 `openspec/changes/_superseded/add-account-service/` is the large pre-split proposal kept around only for
 diffing against the split changes (see [[banking-ledger-design]]). `openspec/changes/add-account-scaffold/` is
 the canonical example of a prerequisite change. `openspec/notes/` holds free-form exploration output that
-hasn't (yet, or won't) become a formal change — see [[account-service-deferred]].
+hasn't (yet, or won't) become a formal change .

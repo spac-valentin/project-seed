@@ -11,7 +11,6 @@
 | [AGENTS.md](../../AGENTS.md) | Architecture, build system, dependency management, common tasks, code quality |
 | [.claude/rules/](../../.claude/rules/) | Glob-scoped coding/process rules — Claude Code loads each automatically when it works with a matching file |
 | [README.md](../../README.md) | Repo overview and quick start |
-| [AGENT-PROTOCOL.md](../AGENT-PROTOCOL.md) | Data shapes consumed by the `gem-*` subagents |
 
 ## Decision records
 
@@ -31,7 +30,7 @@ See [.claude/rules/adr.md](../../.claude/rules/adr.md) for when an ADR is requir
 | [`scripts/lint.sh`](../../scripts/lint.sh) | Spotless + Checkstyle + Build Health + version check — fires on every Stop hook |
 | [`scripts/check-gradle-versions.sh`](../../scripts/check-gradle-versions.sh) | Rejects hardcoded versions in `build.gradle` |
 | [`scripts/new-service.sh`](../../scripts/new-service.sh) | Scaffolds a new Spring Boot service module |
-| [`config/checkstyle/checkstyle.xml`](../../config/checkstyle/checkstyle.xml) | Bans `System.out`, `@Data`, `@Value`, `@Getter/@Setter`, legacy date types |
+| [`config/checkstyle/checkstyle.xml`](../../config/checkstyle/checkstyle.xml) | Bans `System.out`, `@Data`, `@Value`, `@Getter/@Setter`, legacy date types, MapStruct `componentModel = "spring"` |
 | [`config/archunit/ConventionArchTest.java.template`](../../config/archunit/ConventionArchTest.java.template) | Per-service architecture rules — copied into every new service |
 | [`.githooks/commit-msg`](../../.githooks/commit-msg) | Enforces Conventional Commits format |
 

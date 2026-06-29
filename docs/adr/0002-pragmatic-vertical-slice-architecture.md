@@ -30,6 +30,10 @@ We **drop**:
 - **Layer-based package structure** — replaced by feature packages.
 - **Adapter isolation rule** — within a feature, the controller and the repository implementation live side by side.
 
+**Aggregate roots** — entities in `model/` that own invariants and are the unit of persistence (e.g. `Order`, `Transfer`) extend a shared `AggregateRoot` base class, placed directly in `model/` alongside them. It accumulates domain events raised during a method call (e.g. `raise(new TransferCompleted(...))`) and exposes them via `pullEvents()`. The feature service calls `pullEvents()` after a successful persistence operation and publishes them through the feature's outbound publisher port.
+
+Because Java records cannot extend a class, aggregate roots are **plain immutable classes** (final fields, no setters, methods return a new instance for state changes) rather than records — records remain the default for value objects without identity. This is the one place `model/` is not record-based, and it's a deliberate exception, not an oversight.
+
 ## Consequences
 
 - PRs for a feature typically touch 2–4 files in one package — easier to review.
@@ -37,3 +41,5 @@ We **drop**:
 - ArchUnit rules are simpler: enforce domain model purity, not full hexagonal layering.
 - Less structural enforcement means developers must exercise judgment on where to draw feature boundaries — code review is the primary check.
 - If a use-case genuinely needs multiple inbound adapters (REST + Pub/Sub), an inbound port interface can be introduced for that specific case — it is an opt-in tool, not a blanket requirement.
+- Aggregate roots are not records, unlike other domain types — a developer must know this exception when adding a new aggregate.
+- Domain events stay free of any eventing framework (no Spring dependency in `model/`); the publish mechanism (in-process today, outbox later if needed) lives entirely behind the feature's outbound publisher port and can change without touching `model/` or the feature service.

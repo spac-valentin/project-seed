@@ -6,7 +6,7 @@ paths:
 
 - Use the latest Java language features (sealed types, pattern matching, records, switch expressions) — Java 25.
 - Naming: classes `PascalCase`; methods/variables `camelCase`; constants `UPPER_SNAKE_CASE`; packages `lowercase`.
-- Services are named after the use-case, **no `Impl` suffix** (e.g. `CreateOrderService`, not `OrderServiceImpl`).
+- Services are named after the use-case, **no `Impl` suffix** (e.g. `CreateOrderService`, not `OrderServiceImpl`) — ArchUnit-enforced (`no_impl_suffix`).
 - Outbound port interfaces are suffixed with `Port` (e.g. `OrderPersistencePort`).
 - Common abbreviations (`req`, `res`, `ctx`, `config`, `msg`) are fine in local variables/parameters.
 
@@ -27,7 +27,7 @@ paths:
 
 - "Parse, don't validate": define types that make illegal state unrepresentable; validate/parse at the adapter boundary so the domain only sees well-formed types.
 - Prefer unchecked exceptions. Use checked exceptions only when the caller can and should handle the condition.
-- Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base; map to an RFC 9457 Problem Details response in `@ControllerAdvice`/`@ExceptionHandler` — see [.claude/rules/controllers.md](controllers.md).
+- Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base, and must be unchecked (ArchUnit-enforced: `domain_exceptions_must_extend_runtime_exception` — any class in `exception/` ending with `Exception` must be assignable to `RuntimeException`); map to an RFC 9457 Problem Details response in `@ControllerAdvice`/`@ExceptionHandler` — see [.claude/rules/controllers.md](controllers.md).
 - Annotate non-null fields/params with `@NonNull` — the annotation is the contract, no redundant defensive null checks in internal code. Put it on the field itself, not on a constructor parameter.
 
 ## Dependency injection
@@ -48,4 +48,3 @@ paths:
 
 - Javadoc on public APIs (public classes, interfaces, their public methods).
 - No comments elsewhere unless the **why** is non-obvious. Never describe what the code does. Never reference tickets, task IDs, or the names of people who requested a change in comments — that belongs in commit messages.
-- Domain exceptions (e.g. `OrderNotFoundException`) live in `exception/` (top-level under the service root), not inside feature packages. `@ControllerAdvice` classes also live in `exception/`.

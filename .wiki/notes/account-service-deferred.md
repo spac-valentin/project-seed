@@ -10,7 +10,7 @@ updated_at: "2026-06-26"
 # account-service — Deferred Work & Mental Notes
 
 Full detail lives in
-[openspec/notes/account-service-deferred.md](../../openspec/notes/account-service-deferred.md), captured during
+[openspec/notes/account-service-deferred.md](../../../../Library/Application%20Support/JetBrains/IntelliJIdea2026.1/scratches/account-service-deferred.md), captured during
 an `/opsx:explore` session on 2026-06-23. This page indexes the items and their revisit triggers; see
 [[banking-ledger-design]] for how the v1 design leaves hooks for each.
 

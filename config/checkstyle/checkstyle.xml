@@ -38,6 +38,13 @@
         <property name="message" value="Do not use @Getter/@Setter. Use Java records or explicit methods. See docs/conventions/CONVENTIONS.md § Records vs Lombok."/>
     </module>
 
+    <!-- No componentModel = "spring" on @Mapper — generates @Component classes, violating the @Bean-only wiring rule -->
+    <module name="RegexpSingleline">
+        <property name="id" value="NoMapStructSpringComponentModel"/>
+        <property name="format" value="componentModel\s*=\s*&quot;spring&quot;"/>
+        <property name="message" value="Do not use @Mapper(componentModel = &quot;spring&quot;) — it generates a @Component-annotated class. Omit componentModel or use &quot;default&quot;, then expose via @Bean. See .claude/rules/mappers-dtos.md."/>
+    </module>
+
     <module name="TreeWalker">
 
         <!-- No java.util.Date, java.sql.Date, or java.sql.Timestamp — use java.time exclusively -->

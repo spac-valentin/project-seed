@@ -92,7 +92,7 @@ For open, `aggregate_seq_no = 1` (the first event for a newly-minted account). S
 
 ### D11. `X-Principal` actor model
 
-The service does not authenticate. It reads `X-Principal: <id>` from every mutating request and stores it as `actor_id` on outbox events (and on ledger entries once they exist). Behind a trusted gateway in production; v1 hardening deferred (see [deferred notes §17](../../notes/account-service-deferred.md)). Missing header on mutating endpoints → `400`.
+The service does not authenticate. It reads `X-Principal: <id>` from every mutating request and stores it as `actor_id` on outbox events (and on ledger entries once they exist). Behind a trusted gateway in production; v1 hardening deferred . Missing header on mutating endpoints → `400`.
 
 ### D12. `openingDeposit` stub-reject
 

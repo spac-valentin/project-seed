@@ -68,21 +68,10 @@ VERTICAL_SLICE_PACKAGES=(model port persistence messaging exception config)
 
 for pkg in "${VERTICAL_SLICE_PACKAGES[@]}"; do
   mkdir -p "$MAIN_JAVA/$pkg"
-  touch "$MAIN_JAVA/$pkg/.gitkeep"
 done
 
 # Placeholder for the first feature package — agents replace it with the real one.
 mkdir -p "$MAIN_JAVA/_feature_placeholder"
-cat > "$MAIN_JAVA/_feature_placeholder/.gitkeep" << 'PLACEHOLDER'
-# Rename this directory to your first feature (e.g. "createorder") and add:
-#   <Feature>Controller.java
-#   <Feature>Service.java
-#   <Feature>Request.java
-#   <Feature>Response.java
-#   <Feature>Mapper.java
-# See AGENTS.md § Architecture — Vertical Slices with Pure Domain for the layout.
-PLACEHOLDER
-
 mkdir -p "$MAIN_RESOURCES"
 mkdir -p "$TEST_JAVA/architecture"
 mkdir -p "$TEST_RESOURCES"

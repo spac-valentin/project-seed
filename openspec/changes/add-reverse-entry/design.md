@@ -11,7 +11,7 @@ Reversal is the "corrections win" verb. Two corner cases drive the design: (a) r
 - Two explicit warning events for the corner cases — consumers know without reading the ledger.
 
 **Non-Goals**
-- Auto-settlement of `closed_with_residual` (the operator workflow is deferred — see [notes/account-service-deferred.md §16](../../notes/account-service-deferred.md)).
+- Auto-settlement of `closed_with_residual` (the operator workflow is deferred).
 - Partial reversals (the whole entry reverses; partial is a fresh entry).
 - Cross-account compensation (a reversal affects exactly one account: the original entry's account).
 
@@ -41,7 +41,7 @@ If `signed_amount_minor = -original.signed_amount` would push `balance_after_min
 
 A correction discovered post-close must be auditable. The reversal succeeds; the account stays `CLOSED` (no transition, no reopen — per [add-close-account](../add-close-account/) D4); if the resulting balance is non-zero, the system additionally enqueues `account.closed_with_residual`.
 
-The closed-with-residual settlement workflow (refund / write-off / escheatment / recovery case) is **out of v1 scope** — see [notes/account-service-deferred.md §16](../../notes/account-service-deferred.md). The event provides the alerting hook.
+The closed-with-residual settlement workflow (refund / write-off / escheatment / recovery case) is **out of v1 scope**. The event provides the alerting hook.
 
 ### D6. Event payloads
 

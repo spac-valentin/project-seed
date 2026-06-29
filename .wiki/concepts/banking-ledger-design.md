@@ -5,7 +5,6 @@ status: "active"
 source_paths:
   - "openspec/changes/_superseded/add-account-service/design.md"
   - "openspec/changes/_superseded/add-account-service/proposal.md"
-  - "openspec/notes/account-service-deferred.md"
 updated_at: "2026-06-26"
 ---
 
@@ -64,7 +63,7 @@ collision risk). `FROZEN` permits credits, blocks debits (`ACCOUNT_FROZEN`). Clo
 
 **Post-close reversal is the one exception**: a reversal correcting an error discovered after close MUST still
 succeed even though the account stays `CLOSED`; if it leaves a non-zero balance, an `account.closed_with_residual`
-event fires so a (not-yet-built) operator workflow can settle it. See [[account-service-deferred]] §16.
+event fires so a (not-yet-built) operator workflow can settle it.
 
 ## Reversal
 
@@ -104,15 +103,12 @@ which need a human. The actual implementation change (`add-reconciliation`) runs
 Ledger/statement endpoints use opaque base64 cursors keyed on `seq_no` instead of the project-wide `Pageable`
 convention (see [[coding-conventions]] / [.claude/rules/controllers.md](../../.claude/rules/controllers.md)) —
 page-number pagination on a growing append-only stream produces duplicates/skips. All other list endpoints (e.g.
-list-accounts) keep `Pageable`. This divergence is meant to be documented in its own ADR before merge (not yet
-written, per [[account-service-deferred]] §1).
+list-accounts) keep `Pageable`. This divergence is meant to be documented in its own ADR before merge.
 
 ## Trust boundary
 
 The service does not authenticate; it trusts an upstream `X-Principal: <id>` header for actor identity and
-idempotency scope (`Non-Goal` in this version — see [[account-service-deferred]] §17 for the v2 hardening plan:
-mTLS, shared-secret header, NetworkPolicy). `CustomerPort` is a stub that always validates `true` in v1
-([[account-service-deferred]] §10).
+idempotency scope (`Non-Goal` in this version). `CustomerPort` is a stub that always validates `true` in v1 .
 
-For what is explicitly out of scope and why, see [[account-service-deferred]]. For the actual change-by-change
+For the actual change-by-change
 build order, see [[account-service-plan]].

@@ -11,7 +11,7 @@ Small surface, opinionated semantics. Two patchable fields, strict rejection of 
 - Idempotency-correct: no-op PATCH still records the idempotency tuple.
 
 **Non-Goals**
-- ETag / If-Match concurrency on PATCH — deferred ([notes/account-service-deferred.md §13](../../notes/account-service-deferred.md)).
+- ETag / If-Match concurrency on PATCH — deferred.
 - Patching `customerId` or `currency` — immutable invariants.
 - Patching `status` — use dedicated endpoints.
 

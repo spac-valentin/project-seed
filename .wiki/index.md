@@ -35,10 +35,6 @@ Start with [AGENTS.md](../AGENTS.md) (the canonical guide for humans and AI agen
 
 - [[scaffold-tooling-fixes]] — ArchUnit/Checkstyle/buildHealth/Jib/controllers.md issues that surfaced the first time real code ran through previously-untested shared tooling
 
-## Notes
-
-- [[account-service-deferred]] — what's explicitly out of v1 scope for account-service, and the trigger to revisit each
-
 ## Coverage notes
 
 This ingest covers the `add-account-scaffold` change landing (commit `4445dcd`, diffed against the prior

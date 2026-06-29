@@ -3,13 +3,19 @@ package __FULL_PACKAGE__.architecture;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noMethods;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
 
+import com.tngtech.archunit.base.DescribedPredicate;
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -118,6 +124,78 @@ class ConventionArchTest {
           .areAssignableTo(Pageable.class)
           .as("Do not leak Spring Pageable into the domain layer")
           .allowEmptyShould(true);
+
+  // --- No "Impl" suffix — name after the use-case/role instead ---
+
+  @ArchTest
+  static final ArchRule no_impl_suffix =
+      noClasses()
+          .should()
+          .haveSimpleNameEndingWith("Impl")
+          .as("Do not suffix classes with 'Impl' — name after the use-case/role instead"
+              + " (e.g. 'CreateOrderService', not 'OrderServiceImpl')");
+
+  // --- Domain exceptions must be unchecked ---
+
+  @ArchTest
+  static final ArchRule domain_exceptions_must_extend_runtime_exception =
+      classes()
+          .that()
+          .resideInAPackage("..exception..")
+          .and()
+          .haveSimpleNameEndingWith("Exception")
+          .should()
+          .beAssignableTo(RuntimeException.class)
+          .as("Domain exceptions must be unchecked — extend RuntimeException, not a checked"
+              + " Exception")
+          .allowEmptyShould(true);
+
+  // --- Transaction boundaries live on the persistence adapter, not the service ---
+
+  @ArchTest
+  static final ArchRule feature_services_must_not_be_transactional =
+      noMethods()
+          .that()
+          .areDeclaredInClassesThat()
+          .haveSimpleNameEndingWith("Service")
+          .should()
+          .beAnnotatedWith("org.springframework.transaction.annotation.Transactional")
+          .as("Feature services must not be annotated with @Transactional — transaction"
+              + " boundaries belong on the persistence adapter implementation")
+          .allowEmptyShould(true);
+
+  // --- Aggregate roots extend AggregateRoot and must not be records ---
+
+  @ArchTest
+  static final ArchRule aggregate_roots_must_not_be_records =
+      classes()
+          .that(areAggregateRoots())
+          .should(notBeARecord())
+          .as("Aggregate roots extend AggregateRoot and must be plain immutable classes, not"
+              + " records — records cannot extend a base class")
+          .allowEmptyShould(true);
+
+  private static DescribedPredicate<JavaClass> areAggregateRoots() {
+    return new DescribedPredicate<JavaClass>("extend AggregateRoot") {
+      @Override
+      public boolean test(JavaClass javaClass) {
+        return javaClass.getAllRawSuperclasses().stream()
+            .anyMatch(superclass -> superclass.getSimpleName().equals("AggregateRoot"));
+      }
+    };
+  }
+
+  private static ArchCondition<JavaClass> notBeARecord() {
+    return new ArchCondition<JavaClass>("not be a record") {
+      @Override
+      public void check(JavaClass javaClass, ConditionEvents events) {
+        boolean satisfied = !javaClass.isRecord();
+        String message =
+            javaClass.getFullName() + (satisfied ? " is not a record" : " is a record");
+        events.add(new SimpleConditionEvent(javaClass, satisfied, message));
+      }
+    };
+  }
 
   // --- General coding rules ---
 

@@ -9,7 +9,7 @@ Small endpoint, big invariant. Close is the terminal transition; once `CLOSED`, 
 - Future-proofing for the post-close reversal case ([add-reverse-entry](../add-reverse-entry/)): the spec already names the carve-out (reversal may leave a non-zero balance on a CLOSED account; we'll emit `account.closed_with_residual` then) so consumers can subscribe early.
 
 **Non-Goals**
-- Reopen (deferred forever — see [notes/account-service-deferred.md §11](../../notes/account-service-deferred.md)).
+- Reopen (deferred forever).
 - Dormancy / escheatment (deferred — §3).
 - Customer-initiated close (v1 just exposes the endpoint; permission model is delegated to the gateway).
 
