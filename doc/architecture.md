@@ -19,26 +19,26 @@ Not every context needs the full hexagonal treatment. A thin CRUD context (e.g. 
 ```mermaid
 flowchart TB
     subgraph adapterIn["adapter.in"]
-        Web["web (REST controllers, DTOs)"]
+        Web["web (TransferController, DTOs)"]
     end
 
     subgraph application["application"]
-        Service["service (use case, @Service @Transactional)"]
-        QueryPort["port.out: OrderQueryPort"]
+        Service["service: ExecuteTransferService (@Service @Transactional)"]
+        QueryPort["port.out: TransferQueryPort"]
         EventPort["port.out: DomainEventPublisher"]
-        GatewayPort["port.out: PaymentGateway, etc."]
+        AccountPort["port.out: AccountServiceClient"]
     end
 
     subgraph domain["domain (zero framework deps)"]
-        Model["model (Order, VOs, AggregateRoot)"]
-        RepoPort["OrderRepository (save/findById/nextId only)"]
+        Model["model (Transfer, Money, AggregateRoot)"]
+        RepoPort["TransferRepository (save/findById/nextId only)"]
     end
 
     subgraph adapterOut["adapter.out"]
-        Persistence["persistence (JPA entity, RepositoryAdapter)"]
+        Persistence["persistence (TransferJpaEntity, RepositoryAdapter)"]
         Query["persistence.query (projections, bypasses domain)"]
         Events["events (Spring publisher today, outbox later)"]
-        External["external (StripeAdapter...)"]
+        AccountClient["accountservice (calls account-service to debit/credit)"]
     end
 
     Web --> Service
@@ -46,58 +46,58 @@ flowchart TB
     Service --> RepoPort
     Service --> QueryPort
     Service --> EventPort
-    Service --> GatewayPort
+    Service --> AccountPort
     Persistence -->|implements| RepoPort
     Query -->|implements| QueryPort
     Events -->|implements| EventPort
-    External -->|implements| GatewayPort
+    AccountClient -->|implements| AccountPort
 ```
 
 ## Folder structure
 
 ```
-com.acme.shop
-├── order/
-│   ├── domain/
-│   │   ├── model/
-│   │   │   ├── Order.java
-│   │   │   ├── AggregateRoot.java
-│   │   │   ├── OrderId.java
-│   │   │   └── Money.java
-│   │   ├── event/
-│   │   │   └── OrderPlaced.java
-│   │   └── OrderRepository.java        # save/findById/nextIdentity ONLY
-│   │
-│   ├── application/
-│   │   ├── port/out/
-│   │   │   ├── OrderQueryPort.java     # report/list queries, returns DTOs
-│   │   │   ├── DomainEventPublisher.java
-│   │   │   └── PaymentGateway.java
-│   │   └── service/
-│   │       └── PlaceOrderService.java  # no port.in interface, direct class
-│   │
-│   ├── adapter/
-│   │   ├── in/web/
-│   │   │   ├── OrderController.java
-│   │   │   ├── dto/
-│   │   │   └── OrderWebMapper.java     # MapStruct
-│   │   └── out/
-│   │       ├── persistence/
-│   │       │   ├── OrderJpaEntity.java
-│   │       │   ├── SpringDataOrderRepository.java
-│   │       │   ├── OrderRepositoryAdapter.java
-│   │       │   ├── OrderPersistenceMapper.java  # MapStruct
-│   │       │   └── query/
-│   │       │       └── OrderQueryAdapter.java   # implements OrderQueryPort, projections
-│   │       ├── events/
-│   │       │   └── SpringDomainEventPublisherAdapter.java
-│   │       └── payment/
-│   │           └── StripePaymentGatewayAdapter.java
+com.hexabank.transfer                      # transfer-service — its own deployable, its own bounded context
+├── domain/
+│   ├── model/
+│   │   ├── Transfer.java
+│   │   ├── AggregateRoot.java
+│   │   ├── TransferId.java
+│   │   └── Money.java
+│   ├── event/
+│   │   ├── TransferCompleted.java
+│   │   └── TransferFailed.java
+│   └── TransferRepository.java         # save/findById/nextIdentity ONLY
+│
+├── application/
+│   ├── port/out/
+│   │   ├── TransferQueryPort.java      # history/listing queries, returns DTOs
+│   │   ├── DomainEventPublisher.java
+│   │   └── AccountServiceClient.java   # calls account-service to debit/credit
+│   └── service/
+│       └── ExecuteTransferService.java # no port.in interface, direct class
+│
+├── adapter/
+│   ├── in/web/
+│   │   ├── TransferController.java
+│   │   ├── dto/
+│   │   └── TransferWebMapper.java      # MapStruct
+│   └── out/
+│       ├── persistence/
+│       │   ├── TransferJpaEntity.java
+│       │   ├── SpringDataTransferRepository.java
+│       │   ├── TransferRepositoryAdapter.java
+│       │   ├── TransferPersistenceMapper.java  # MapStruct
+│       │   └── query/
+│       │       └── TransferQueryAdapter.java   # implements TransferQueryPort, projections
+│       ├── events/
+│       │   └── SpringDomainEventPublisherAdapter.java
+│       └── accountservice/
+│           └── AccountServiceClientAdapter.java  # implements AccountServiceClient
 │
 ├── infrastructure/
-│   └── config/                          # global, only true 3rd-party @Bean wiring
+│   └── config/                          # this service's own config, NOT shared across services
 │       └── WebClientConfig.java
-└── Application.java
+└── TransferServiceApplication.java
 ```
 
 ## Decisions and reasoning
@@ -120,7 +120,7 @@ com.acme.shop
 
 ### 3. Domain repository port is small (lifecycle only); read/report queries live elsewhere
 
-**Decision:** `domain.OrderRepository` exposes only aggregate lifecycle operations (not an exhaustive list): `save`, `findById`/`load`, `nextIdentity`. Anything shaped by filtering, pagination, sorting, or reporting needs lives in `application.port.out.OrderQueryPort`, implemented in `adapter.out.persistence.query`, and returns DTOs/projections — never the domain `Order` model.
+**Decision:** `domain.TransferRepository` exposes only aggregate lifecycle operations (not an exhaustive list): `save`, `findById`/`load`, `nextIdentity`. Anything shaped by filtering, pagination, sorting, or reporting needs (e.g. "list a customer's transfer history") lives in `application.port.out.TransferQueryPort`, implemented in `adapter.out.persistence.query`, and returns DTOs/projections — never the domain `Transfer` model.
 
 **Why:** A method like `findByStatusAndCreatedAtBetween(status, from, to, pageable)` is not domain language — it's a query shape driven by a UI screen or a report. Putting it on the domain repository port leaks adapter/UI concerns into the domain interface, and every new filter requirement then forces a domain-layer change. Splitting the port also means read paths don't pay the cost of hydrating a full aggregate when all that's needed is a flat row for display.
 
@@ -136,7 +136,7 @@ com.acme.shop
 
 ### 5. `port.in` (use case interfaces) are skipped by default
 
-**Decision:** Controllers call application service classes (e.g. `PlaceOrderService`) directly. A `port.in` interface is introduced only when a use case genuinely needs multiple implementations or strict interface-based mocking in tests — not speculatively.
+**Decision:** Controllers call application service classes (e.g. `ExecuteTransferService`) directly. A `port.in` interface is introduced only when a use case genuinely needs multiple implementations or strict interface-based mocking in tests — not speculatively.
 
 **Why:** An interface with exactly one implementation that will only ever have one implementation is pure navigation overhead — every "go to definition" hits the interface first, then requires a second jump to the real code. Mixing "sometimes there's an interface, sometimes not" across a codebase is worse than consistently having none, because readers can't predict which they'll find. We chose consistently-none as the default, with an explicit escape hatch.
 
@@ -148,7 +148,7 @@ com.acme.shop
 
 ### 7. Domain events: in-process publisher port, designed for a later outbox swap
 
-**Decision:** Aggregates accumulate events internally (`AggregateRoot.raise(...)` / `pullEvents()`) without depending on Spring. The application service pulls events after a successful operation and publishes them through `application.port.out.DomainEventPublisher`. The first implementation (`adapter.out.events.SpringDomainEventPublisherAdapter`) wraps Spring's `ApplicationEventPublisher`.
+**Decision:** Aggregates accumulate events internally (`AggregateRoot.raise(...)` / `pullEvents()`) without depending on Spring. For example, `Transfer.complete()` calls `raise(new TransferCompleted(...))`. The application service pulls events after a successful operation and publishes them through `application.port.out.DomainEventPublisher`. The first implementation (`adapter.out.events.SpringDomainEventPublisherAdapter`) wraps Spring's `ApplicationEventPublisher`.
 
 **Why:** This keeps the domain model free of any eventing framework while giving the application layer a single seam for "what happens to events after they're raised." The publisher is a port specifically so the *mechanism* can change without touching domain or application code.
 
@@ -156,16 +156,16 @@ com.acme.shop
 
 ### 8. Cross-table and cross-context reads
 
-**Decision:** A query that joins tables within the *same* bounded context is implemented as a single SQL/JPQL join inside the relevant query adapter (e.g. `OrderQueryAdapter` joining `orders`, `order_line`, `shipping_address`). A query that needs data owned by a *different* bounded context is implemented by having the adapter call that other context's own query port(s) and composing the results — never by joining across schemas directly.
+**Decision:** A query that joins tables within the *same* bounded context (= same service, same DB) is implemented as a single SQL/JPQL join inside the relevant query adapter (e.g. `TransferQueryAdapter` joining `transfers` and `delivery_attempts`-style child tables within `transfer-service`'s own schema). A query that needs data owned by a *different* bounded context (a different service, with its own DB) is implemented by having the adapter call that other context's own query port/API — e.g. `transfer-service` calling `account-service` for account holder details on a transfer-history screen — never by joining across schemas directly.
 
-**Why:** Same-context joins are an implementation detail of a single context's own tables and carry no architectural risk. Cross-context joins at the SQL level would couple contexts' schemas directly, defeating the purpose of having separate contexts — a schema change in one context would silently break queries in another.
+**Why:** Same-context joins are an implementation detail of a single service's own tables and carry no architectural risk. Cross-context joins at the SQL level are impossible anyway (separate DB per service) and would couple services' schemas directly if attempted, defeating the purpose of having separate services — a schema change in one service would silently break queries in another.
 
-**What this enables later (not implemented yet):** if a cross-context composed read becomes a hot path and the live fan-out (multiple port calls per request) becomes a performance problem, the next step is a materialized read model — a dedicated denormalized table (e.g. `order_detail_view`) kept in sync via the same domain-event infrastructure described in decision 7 (a projector subscribes to `OrderPlaced`, `CustomerUpdated`, `PaymentCompleted`, etc. and updates the view table). The query adapter then becomes a single flat `SELECT` against that view instead of a live composition. This should be built only once fan-out cost is actually measured and found to matter — not speculatively.
+**What this enables later (not implemented yet):** if a cross-context composed read becomes a hot path and the live fan-out (multiple calls to other services per request) becomes a performance or coupling problem, the next step is a materialized read model — a dedicated denormalized table (e.g. `transfer_detail_view`) kept in sync via the same domain-event infrastructure described in decision 7 (a projector subscribes to `TransferCompleted`, account-related events, etc. and updates the view table). The query adapter then becomes a single flat `SELECT` against that view instead of a live composition. This should be built only once fan-out cost is actually measured and found to matter — not speculatively. (Resilience concerns for the live cross-service call itself — timeouts, circuit breakers — are out of scope for this document per decision 2.)
 
 ## ArchUnit enforcement
 
 ```java
-@AnalyzeClasses(packages = "com.acme.shop", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "com.hexabank", importOptions = ImportOption.DoNotIncludeTests.class)
 class HexagonalArchitectureTest {
 
     @ArchTest
