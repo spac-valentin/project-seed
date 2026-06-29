@@ -4,7 +4,7 @@ Date: 2026-06-19
 
 ## Status
 
-Accepted — supersedes the original hexagonal (Ports & Adapters) structure.
+Accepted
 
 ## Context
 
