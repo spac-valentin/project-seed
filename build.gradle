@@ -1,6 +1,14 @@
+import com.github.spotbugs.snom.Confidence
+import com.github.spotbugs.snom.Effort
+import com.github.spotbugs.snom.SpotBugsTask
+
 plugins {
     id 'nl.littlerobots.version-catalog-update'
     id 'com.diffplug.spotless'
+    id 'net.ltgt.errorprone' apply false
+    id 'com.github.spotbugs' apply false
+    id 'de.thetaphi.forbiddenapis' apply false
+    id 'com.github.andygoossens.gradle-modernizer-plugin' apply false
 }
 
 group = 'ro.vspac'
@@ -68,6 +76,64 @@ allprojects {
                 toolVersion = '10.23.1'
                 maxErrors = 0
                 maxWarnings = 0
+            }
+
+            apply plugin: 'pmd'
+            pmd {
+                toolVersion = "7.7.0"
+                ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
+                ruleSets = []
+                consoleOutput = true
+                ignoreFailures = false
+            }
+
+            apply plugin: 'com.github.spotbugs'
+            spotbugs {
+                toolVersion = "4.10.2"
+                effort = 'MAX'
+                reportLevel = "LOW"
+                excludeFilter = rootProject.file('config/spotbugs/exclude.xml')
+                ignoreFailures = false
+            }
+            dependencies {
+                spotbugsPlugins libs.findsecbugs.plugin
+            }
+            tasks.withType(SpotBugsTask).configureEach {
+                reports {
+                    html { required = true }
+                    xml { required = false }
+                }
+            }
+
+            apply plugin: 'de.thetaphi.forbiddenapis'
+            forbiddenApis {
+                bundledSignatures = ['jdk-unsafe', 'jdk-deprecated', 'jdk-non-portable', 'jdk-reflection']
+                signaturesFiles = rootProject.files('config/forbidden-apis/signatures.txt')
+                ignoreFailures = false
+                failOnUnsupportedJava = false
+            }
+
+            apply plugin: 'com.github.andygoossens.gradle-modernizer-plugin'
+            modernizer {
+                failOnViolations = true
+                includeTestClasses = true
+            }
+
+            apply plugin: 'net.ltgt.errorprone'
+            dependencies {
+                errorprone libs.errorprone.core
+                errorprone libs.nullaway
+                compileOnly libs.jspecify
+            }
+            tasks.withType(JavaCompile).configureEach {
+                options.errorprone {
+                    disableWarningsInGeneratedCode = true
+                    excludedPaths = '.*/build/generated/.*'
+                    check('NullAway', net.ltgt.gradle.errorprone.CheckSeverity.ERROR)
+                    option('NullAway:OnlyNullMarked', 'true')
+                    option('NullAway:JSpecifyMode', 'true')
+                    option('NullAway:TreatGeneratedAsUnannotated', 'true')
+                }
             }
 
             dependencies {

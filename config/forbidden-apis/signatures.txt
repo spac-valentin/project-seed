@@ -1,0 +1,36 @@
+@defaultMessage Use java.time exclusively — all times UTC. See .claude/rules/java-general.md.
+java.util.Date
+java.util.Calendar
+java.util.GregorianCalendar
+java.text.DateFormat
+java.text.SimpleDateFormat
+java.sql.Date
+java.sql.Time
+java.sql.Timestamp
+
+@defaultMessage Use SLF4J instead. See .claude/rules/java-general.md § Logging.
+java.lang.System#out
+java.lang.System#err
+java.io.PrintStream#println(**)
+java.io.PrintStream#print(**)
+
+@defaultMessage Blocking sleep — use a scheduler/async primitive.
+java.lang.Thread#sleep(long)
+java.lang.Thread#sleep(long,int)
+
+@defaultMessage Locale-dependent — pass an explicit Locale (Locale.ROOT for protocol/data).
+java.lang.String#toLowerCase()
+java.lang.String#toUpperCase()
+java.lang.String#format(java.lang.String,java.lang.Object[])
+java.lang.String#format(java.lang.String,java.lang.Object[])
+
+@defaultMessage Charset-dependent — pass an explicit Charset (StandardCharsets.UTF_8).
+java.lang.String#getBytes()
+java.lang.String#<init>(byte[])
+java.lang.String#<init>(byte[],int,int)
+
+@defaultMessage Use java.util.Random / SecureRandom with seed control, or ThreadLocalRandom.
+java.lang.Math#random()
+
+@defaultMessage finalize() is deprecated for removal — use try-with-resources / Cleaner.
+java.lang.Object#finalize()

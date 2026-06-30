@@ -57,12 +57,18 @@ run_gradle_check() {
     local label="$1"
     shift
     echo "=== $label ==="
-    "$root_dir/gradlew" -p "$root_dir" "$@" 2>/dev/null \
-        | grep -E "BUILD|FAILED|dependency violations|spotless|checkstyle"
-    local gradle_status=${PIPESTATUS[0]}
+    local out
+    out=$(mktemp)
+    "$root_dir/gradlew" -p "$root_dir" "$@" >"$out" 2>&1
+    local gradle_status=$?
     if [ "$gradle_status" -ne 0 ]; then
+        cat "$out"
+        echo "--- $label FAILED (exit $gradle_status) ---"
         failed=true
+    else
+        grep -E "BUILD|FAILED|dependency violations|spotless|checkstyle|violations" "$out" || true
     fi
+    rm -f "$out"
 }
 
 if needs_java_lint; then
@@ -70,6 +76,21 @@ if needs_java_lint; then
 
     echo ""
     run_gradle_check "Checkstyle (conventions)" checkstyleMain checkstyleTest
+
+    # ASM-based tools (Forbidden-APIs, Modernizer, SpotBugs) cannot parse Java 25
+    # class files yet — their bundled ASM lags JDK releases. Plugins stay applied in
+    # build.gradle so the configuration surface is captured, but the tasks are skipped
+    # here until upstream catches up. Re-enable each line as its plugin gains Java 25
+    # support, and verify with: ./gradlew <task>.
+     run_gradle_check "Forbidden-APIs (banned signatures)" forbiddenApisMain forbiddenApisTest
+     run_gradle_check "Modernizer (legacy idioms)" modernizer
+     run_gradle_check "SpotBugs + FindSecBugs (bytecode bug + security scan)" spotbugsMain spotbugsTest
+
+    echo ""
+    run_gradle_check "PMD (design smells / complexity)" pmdMain pmdTest
+
+    echo ""
+    run_gradle_check "ErrorProne + NullAway (compile-time checks)" compileJava compileTestJava
 
     echo ""
     run_gradle_check "Build Health (dependency analysis)" buildHealth

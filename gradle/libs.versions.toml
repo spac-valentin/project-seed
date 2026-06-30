@@ -1,13 +1,21 @@
 [versions]
 archunit = "1.4.2"
 assertj = "3.27.7"
+errorprone = "2.50.0"
+errorprone-plugin = "5.1.0"
+findsecbugs = "1.14.0"
+forbiddenapis = "3.10"
 jib = "3.5.3"
-junit = "6.1.0"
+jspecify = "1.0.0"
+junit = "6.1.1"
 lombok = "1.18.46"
 mapstruct = "1.6.3"
 mockito = "5.23.0"
-postgresql = "42.7.11"
+modernizer-plugin = "3.1.0"
+nullaway = "0.13.7"
+postgresql = "42.7.12"
 slf4j = "2.0.18"
+spotbugs-plugin = "6.5.8"
 spring-boot = "4.1.0"
 spring-dependency-management = "1.1.7"
 springdoc = "3.0.3"
@@ -16,6 +24,9 @@ testcontainer = "1.21.4"
 [libraries]
 archunit = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+errorprone-core = { module = "com.google.errorprone:error_prone_core", version.ref = "errorprone" }
+findsecbugs-plugin = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
+jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
@@ -25,6 +36,7 @@ mapstruct = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct" }
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
 mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+nullaway = { module = "com.uber.nullaway:nullaway", version.ref = "nullaway" }
 postgresTestcontainer = { module = "org.testcontainers:postgresql", version.ref = "testcontainer" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 slf4j-api = { module = "org.slf4j:slf4j-api" }
@@ -55,6 +67,10 @@ testcontainers = [
 ]
 
 [plugins]
+errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
+forbiddenapis = { id = "de.thetaphi.forbiddenapis", version.ref = "forbiddenapis" }
 jib-gradle-plugin = { id = "com.google.cloud.tools.jib", version.ref = "jib" }
+modernizer = { id = "com.github.andygoossens.gradle-modernizer-plugin", version.ref = "modernizer-plugin" }
+spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
