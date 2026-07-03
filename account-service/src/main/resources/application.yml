@@ -3,6 +3,22 @@ spring:
     name: account-service
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    hikari:
+      data-source-properties:
+        options: "-c lock_timeout=5000 -c statement_timeout=10000"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    web:
+      pageable:
+        default-page-size: 50
+        max-page-size: 200
+        one-indexed-parameters: false
 
 server:
   port: 8080

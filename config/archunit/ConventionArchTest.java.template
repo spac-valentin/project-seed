@@ -130,10 +130,15 @@ class ConventionArchTest {
   @ArchTest
   static final ArchRule no_impl_suffix =
       noClasses()
+          .that()
+          .haveSimpleNameNotEndingWith("MapperImpl")
           .should()
           .haveSimpleNameEndingWith("Impl")
           .as("Do not suffix classes with 'Impl' — name after the use-case/role instead"
-              + " (e.g. 'CreateOrderService', not 'OrderServiceImpl')");
+              + " (e.g. 'CreateOrderService', not 'OrderServiceImpl'). Generated MapStruct"
+              + " mapper impls are exempt — they're tool-authored, not hand-named (the"
+              + " @Generated annotation MapStruct adds has source-only retention, so it"
+              + " can't be checked here — filter by name instead).");
 
   // --- Domain exceptions must be unchecked ---
 

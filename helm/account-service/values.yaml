@@ -11,6 +11,13 @@ service:
 
 springProfile: local
 
+database:
+  host: postgres
+  port: 5432
+  name: accountservice
+  username: account_service
+  passwordSecretName: account-service-db-credentials
+
 resources:
   requests:
     cpu: 100m

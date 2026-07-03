@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./scripts/lint.sh"
+            "command": "./scripts/lint.sh --strict"
           }
         ]
       }

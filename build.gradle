@@ -23,6 +23,7 @@ dependencyAnalysis {
         bundle('spring') {
             includeGroup('org.springframework.boot')
             includeGroup('org.springframework')
+            includeGroup('org.springframework.data')
             includeGroup('io.micrometer')
             includeGroup('ch.qos.logback')
             includeGroup('org.apache.logging.log4j')
@@ -43,6 +44,15 @@ dependencyAnalysis {
         bundle('junit') {
             includeGroup('org.junit.jupiter')
             includeGroup('org.junit.platform')
+        }
+        bundle('flyway') {
+            includeGroup('org.flywaydb')
+        }
+        bundle('postgres') {
+            includeGroup('org.postgresql')
+        }
+        bundle('testcontainers') {
+            includeGroup('org.testcontainers')
         }
     }
 }

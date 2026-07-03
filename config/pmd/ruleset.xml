@@ -15,7 +15,7 @@
 
     <rule ref="category/java/bestpractices.xml">
         <exclude name="GuardLogStatement"/>
-        <exclude name="JUnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestContainsTooManyAsserts"/>
         <exclude name="JUnitAssertionsShouldIncludeMessage"/>
         <!-- MockMvc tests assert via .andExpect(...); PMD's heuristic does not see it. -->
         <exclude name="UnitTestShouldIncludeAssert"/>

@@ -6,3 +6,5 @@ metadata:
     {{- include "account-service.labels" . | nindent 4 }}
 data:
   SPRING_PROFILES_ACTIVE: {{ .Values.springProfile | default "local" | quote }}
+  SPRING_DATASOURCE_URL: {{ printf "jdbc:postgresql://%s:%d/%s" .Values.database.host (.Values.database.port | int) .Values.database.name | quote }}
+  SPRING_DATASOURCE_USERNAME: {{ .Values.database.username | quote }}

@@ -1,12 +1,46 @@
 # account-service
 
-Scaffold runtime for the `project-seed` mono-repo: a Spring Boot 4.1 / Java 25 service exposing a single sanity-check
-endpoint, `GET /api/v1/hello`, plus the Jib image build and Helm chart needed to run it on Kubernetes.
+Spring Boot 4.1 / Java 25 service for `project-seed`. Exposes a sanity-check endpoint, `GET /api/v1/hello`, and the
+first real business endpoint, `GET /api/v1/accounts`, backed by Postgres, plus the Jib image build and Helm chart
+needed to run it on Kubernetes.
 
 See [openspec/changes/add-account-scaffold/specs/hello-endpoint/spec.md](../openspec/changes/add-account-scaffold/specs/hello-endpoint/spec.md),
 [openspec/changes/add-account-scaffold/specs/helm-deployment/spec.md](../openspec/changes/add-account-scaffold/specs/helm-deployment/spec.md),
-and [openspec/changes/add-account-scaffold/design.md](../openspec/changes/add-account-scaffold/design.md) for the
-requirements and design decisions behind this scaffold.
+[openspec/changes/add-account-scaffold/design.md](../openspec/changes/add-account-scaffold/design.md),
+[openspec/changes/add-list-accounts/specs/account-management/spec.md](../openspec/changes/add-list-accounts/specs/account-management/spec.md),
+and [openspec/changes/add-list-accounts/design.md](../openspec/changes/add-list-accounts/design.md) for the
+requirements and design decisions behind this service.
+
+## Postgres (local dev)
+
+`GET /api/v1/accounts` requires a Postgres database. Start one with the compose file under `local-dev/`:
+
+```bash
+docker compose -f account-service/local-dev/docker-compose.yml up -d
+```
+
+This starts Postgres 16 on `localhost:5432` with database `accountservice`, user/password `account_service`. Running
+the app with the `local` Spring profile (the default — see `application-local.yml`) points at this instance.
+
+Flyway migrations (`src/main/resources/db/migration/`) run automatically on application startup — no manual step
+needed. `V001__account.sql` creates the `account` table.
+
+### Seeding test data
+
+There's no seed script; insert rows directly, e.g.:
+
+```bash
+docker exec -it $(docker compose -f account-service/local-dev/docker-compose.yml ps -q postgres) \
+  psql -U account_service -d accountservice -c "
+  INSERT INTO account (id, customer_id, currency, display_name, status, opened_at)
+  VALUES (gen_random_uuid(), 'cust-1', 'USD', 'Checking', 'OPEN', now());"
+```
+
+Then:
+
+```bash
+curl http://localhost:8080/api/v1/accounts
+```
 
 ## Local deployment quickstart
 
@@ -34,18 +68,26 @@ docker-image account-service:latest --name <cluster>` or `minikube image load ac
    minikube image load account-service:latest
    ```
 
-3. **Install the chart:**
+3. **Create the DB credentials secret** (name must match `database.passwordSecretName` in `values.yaml`):
+
+   ```bash
+   kubectl create secret generic account-service-db-credentials --from-literal=password=account_service
+   ```
+
+4. **Install the chart:**
 
    ```bash
    nix-shell --run "helm install account-service ../helm/account-service"
    ```
 
-4. **Port-forward and call the endpoint:**
+5. **Port-forward and call the endpoints:**
 
    ```bash
    kubectl port-forward svc/account-service 8080:8080
    curl http://localhost:8080/api/v1/hello
    # {"message":"Hello"}
+   curl http://localhost:8080/api/v1/accounts
+   # {"content":[],"totalElements":0,...}
    ```
 
 ## Uninstall / redeploy
