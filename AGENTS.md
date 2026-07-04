@@ -114,17 +114,18 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 
 ## Code Quality & Linting
 
-| Tool | Command | What it does                                                                                                                                                                                                                                                   |
-|------|---------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format)                                                                                                                                                                                                                          |
-| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/`                                                                                                                                                                               |
-| **ArchUnit** | runs with `./gradlew test` | Architecture rule enforcement — template in `config/archunit/`                                                                                                                                                                                                 |
-| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies                                                                                                                                                                                                                       |
-| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle`                                                                                                                                                                                                                    |
-| **All checks** | `scripts/lint.sh` | Runs Spotless + Checkstyle + Build Health + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)) — fires on every session stop. |
+| Tool | Command | What it does |
+|------|---------|--------------|
+| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format). The lint gate only *checks* (`spotlessCheck`) — run `spotlessApply` yourself when it flags a violation |
+| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/` |
+| **ArchUnit** | `./gradlew <service>:archTest` | Architecture rules — own `archTest` source set (`src/archTest/java`, no Spring context, seconds to run); part of `check` and every lint pass. Template in `config/archunit/` |
+| **Coverage gate** | runs with `./gradlew check` | `jacocoTestCoverageVerification` — build fails below 70% line coverage (skipped until a module has its first test) |
+| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies |
+| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle` (incl. `toolVersion`). Plugin versions in `settings.gradle` `pluginManagement` are the single exemption |
+| **All checks** | `scripts/lint.sh` | One `./gradlew lintAll` invocation (Spotless check, Checkstyle, PMD, Forbidden-APIs, Modernizer, SpotBugs, ErrorProne+NullAway, ArchUnit, Build Health) + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)) — fires on every session stop. |
 
 
-> **Note:** Do not run the individual Gradle tasks above as a substitute for `scripts/lint.sh`. If a check is missing from the script, add it there.
+> **Note:** Do not run the individual Gradle tasks above as a substitute for `scripts/lint.sh`. If a check is missing from the script, add it to the `lintAll` aggregate in the root `build.gradle`.
 
 ### Git Hooks
 
@@ -135,7 +136,7 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 
 ## Testing Strategy
 
-Tests live under `src/test/` in each service module. For test libraries, classification, structure, and conventions see [.claude/rules/tests.md](.claude/rules/tests.md).
+Tests live under `src/test/` in each service module; ArchUnit convention tests live under `src/archTest/` (own source set, run via `./gradlew <service>:archTest`). Line coverage below 70% fails `./gradlew check`. For test libraries, classification, structure, and conventions see [.claude/rules/tests.md](.claude/rules/tests.md).
 
 ## Observability
 

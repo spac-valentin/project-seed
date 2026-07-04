@@ -1,8 +1,8 @@
 # Rules index
 
-File-based, pattern-matched rules extracted from the docs that AI agents and humans are required to read in this repo: [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [README.md](../../README.md), [docs/conventions/CONVENTIONS.md](../../docs/conventions/CONVENTIONS.md), [docs/AGENT-PROTOCOL.md](../../docs/AGENT-PROTOCOL.md), and the [ADRs](../../docs/adr/).
+File-based, pattern-matched rules extracted from the docs that AI agents and humans are required to read in this repo: [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [README.md](../../README.md), [docs/conventions/CONVENTIONS.md](../../docs/conventions/CONVENTIONS.md), and the [ADRs](../../docs/adr/).
 
-Each file below has frontmatter with a `paths` list — Claude Code loads its rules automatically when it reads a file matching one of those globs.
+Each file below has frontmatter with a `paths` list — Claude Code loads its rules automatically when it reads a file matching one of those globs. Because a brand-new file is usually written without any prior read, a `PostToolUse` hook ([.claude/hooks/rules-injector.py](../hooks/rules-injector.py), wired in [.claude/settings.json](../settings.json)) also injects matching rule files right after any `Write`/`Edit` — once per rule per session — so rules reach the agent even on pure-write flows.
 
 | Rule file | Paths |
 |-----------|-------|
@@ -14,7 +14,7 @@ Each file below has frontmatter with a `paths` list — Claude Code loads its ru
 | [controllers.md](controllers.md) | `**/*Controller.java` |
 | [services.md](services.md) | `**/*Service.java` |
 | [mappers-dtos.md](mappers-dtos.md) | `**/*Mapper.java`, `**/*Request.java`, `**/*Response.java` |
-| [tests.md](tests.md) | `**/src/test/**/*.java` |
+| [tests.md](tests.md) | `**/src/test/**/*.java`, `**/src/archTest/**/*.java` |
 | [build-gradle.md](build-gradle.md) | `**/build.gradle`, `**/libs.versions.toml` |
 | [shared-modules.md](shared-modules.md) | `shared/**` |
 | [helm-charts.md](helm-charts.md) | `helm/**` |

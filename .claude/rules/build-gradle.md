@@ -5,7 +5,9 @@ paths:
   - "**/libs.versions.toml"
 ---
 
-- **Never hardcode a version in `build.gradle`** — no `group:artifact:version` strings, no `version "1.2.3"` blocks. Blocked by `./gradlew checkGradleVersions` (run by `scripts/lint.sh`).
+- **Never hardcode a version in `build.gradle`** — no `group:artifact:version` strings, no `version "1.2.3"` blocks, no `toolVersion = "1.2.3"`. Blocked by `./gradlew checkGradleVersions` (run by `scripts/lint.sh`).
+- **The single exemption: Gradle plugin versions.** They are pinned in the root `settings.gradle` `pluginManagement { plugins { ... } }` block and ONLY there — the catalog deliberately has no `[plugins]` section, so the two sources can never disagree. Adding a plugin = add its `id ... version ...` line to `pluginManagement`, then apply it by bare `id` in the relevant `build.gradle`.
+- Static-analysis tool versions (Checkstyle, PMD, SpotBugs, JaCoCo) live in the catalog `[versions]` table and are referenced from `build.gradle` as `libs.versions.<name>.get()`.
 - Add the alias to `gradle/libs.versions.toml` first (`[versions]`, `[libraries]`, `[bundles]`), then reference as `libs.<alias>` or `libs.bundles.<name>`.
 - Pin via BOMs where possible — `enforcedPlatform(libs.<bom>)` for Spring Boot, JUnit, SLF4J. Coordinates pulled in by a BOM are declared without a `version.ref`.
 - Lock files are mandatory: every subproject has `dependencyLocking { lockAllConfigurations() }`. Commit `gradle.lockfile` alongside any dependency change — regenerate with `./gradlew :<subproject>:dependencies --write-locks`.

@@ -18,8 +18,8 @@
 
 ## 3. Image build via Jib
 
-- [x] 3.1 Add Jib plugin alias to `gradle/libs.versions.toml` (`jib-gradle-plugin`)
-- [x] 3.2 Apply plugin in `account-service/build.gradle` via `libs.<alias>` (never raw coordinates)
+- [x] 3.1 Confirm the Jib plugin version is pinned in `settings.gradle` `pluginManagement` (plugin versions live there — the single exemption from the catalog rule; the catalog has no `[plugins]` section)
+- [x] 3.2 Apply plugin in `account-service/build.gradle` via bare `id 'com.google.cloud.tools.jib'` (no version — it resolves from `pluginManagement`)
 - [x] 3.3 Configure default image: `to.image = "account-service:latest"`, `from.image = "eclipse-temurin:25-jre-alpine"`, `container.ports = ["8080"]`
 - [x] 3.4 Verify locally: `./gradlew :account-service:jibDockerBuild` produces the image; `docker images | grep account-service` confirms
 

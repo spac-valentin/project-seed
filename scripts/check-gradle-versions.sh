@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 #
-# Detects hardcoded dependency versions in build.gradle files.
-# All versions must be declared in gradle/libs.versions.toml.
+# Detects hardcoded versions in build.gradle files.
+# All versions must be declared in gradle/libs.versions.toml — tool versions
+# (checkstyle/pmd/spotbugs/jacoco) via libs.versions.<name>.get().
+# The single exemption: Gradle PLUGIN versions in settings.gradle pluginManagement
+# (this script only scans build.gradle files, so that exemption falls out naturally).
 #
 
 set -euo pipefail
@@ -10,10 +13,10 @@ root_dir="$(cd "$(dirname "$0")/.." && pwd)"
 exit_code=0
 
 while IFS= read -r -d '' file; do
-    # Look for common version patterns in dependency declarations:
-    #   - 'group:artifact:1.2.3'
-    #   - version '1.2.3'  or  version "1.2.3"
-    # Exclude version catalog references (libs.*), plugin version blocks, and comments
+    # Look for common version patterns:
+    #   - 'group:artifact:1.2.3' dependency coordinates
+    #   - toolVersion = '1.2.3'  (checkstyle/pmd/spotbugs/jacoco blocks)
+    # Exclude version catalog references (libs.*) and comments
     while IFS= read -r match; do
         if [ -n "$match" ]; then
             echo "ERROR: Hardcoded version in $file"
@@ -23,7 +26,7 @@ while IFS= read -r -d '' file; do
             exit_code=1
         fi
     done < <(grep -nE \
-        "(['\"])[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+:[0-9]+[^'\"]*\1" \
+        "(['\"])[a-zA-Z0-9._-]+:[a-zA-Z0-9._-]+:[0-9]+[^'\"]*\1|toolVersion[[:space:]]*=?[[:space:]]*['\"]" \
         "$file" \
         | grep -v '^\s*//' \
         | grep -v 'libs\.' \

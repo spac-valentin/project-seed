@@ -14,11 +14,25 @@ plugins {
 group = 'ro.vspac'
 version = '1.0-SNAPSHOT'
 
+versionCatalogUpdate {
+    keep {
+        // keep versions without any library or plugin reference (used only as libs.versions.<name>.get() for toolVersion, not as library coordinates)
+        keepUnusedVersions = true
+    }
+}
+
 // Spring Boot (and other) "starter" artifacts are empty aggregator POMs — the classes a
 // service actually imports live in their transitive deps. Without bundling, buildHealth
 // flags every starter as "unused" and asks for the transitive artifact to be declared
 // directly. Bundling treats the whole group as a single logical dependency instead.
 dependencyAnalysis {
+    issues {
+        all {
+            // archTest dependencies are injected wholesale by the root build script (see
+            // the testing/suites block below) — per-module advice about them is noise.
+            ignoreSourceSet('archTest')
+        }
+    }
     structure {
         bundle('spring') {
             includeGroup('org.springframework.boot')
@@ -28,15 +42,19 @@ dependencyAnalysis {
             includeGroup('ch.qos.logback')
             includeGroup('org.apache.logging.log4j')
             includeGroup('org.apache.tomcat.embed')
-            includeGroup('com.fasterxml.jackson.core')
-            includeGroup('com.fasterxml.jackson.datatype')
-            includeGroup('com.fasterxml.jackson.dataformat')
             includeGroup('tools.jackson.core')
             includeGroup('org.hamcrest')
         }
         bundle('springdoc') {
             includeGroup('org.springdoc')
             includeGroup('io.swagger.core.v3')
+            // springdoc still runs on Jackson 2 + Bean Validation; Spring Boot 4 itself
+            // uses Jackson 3 (tools.jackson, bundled under 'spring' above). These groups
+            // reach the runtime classpath only through springdoc.
+            includeGroup('com.fasterxml.jackson.core')
+            includeGroup('com.fasterxml.jackson.datatype')
+            includeGroup('com.fasterxml.jackson.dataformat')
+            includeGroup('org.hibernate.validator')
         }
         bundle('archunit') {
             includeGroup('com.tngtech.archunit')
@@ -64,6 +82,9 @@ allprojects {
 
     afterEvaluate {
         if (plugins.hasPlugin(JavaPlugin)) {
+
+            java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
             apply plugin: 'com.diffplug.spotless'
             spotless {
                 java {
@@ -83,14 +104,14 @@ allprojects {
             apply plugin: 'checkstyle'
             checkstyle {
                 configFile = rootProject.file('config/checkstyle/checkstyle.xml')
-                toolVersion = '10.23.1'
+                toolVersion = libs.versions.checkstyle.get()
                 maxErrors = 0
                 maxWarnings = 0
             }
 
             apply plugin: 'pmd'
             pmd {
-                toolVersion = "7.7.0"
+                toolVersion = libs.versions.pmd.get()
                 ruleSetFiles = rootProject.files('config/pmd/ruleset.xml')
                 ruleSets = []
                 consoleOutput = true
@@ -99,7 +120,7 @@ allprojects {
 
             apply plugin: 'com.github.spotbugs'
             spotbugs {
-                toolVersion = "4.10.2"
+                toolVersion = libs.versions.spotbugs.get()
                 effort = 'MAX'
                 reportLevel = "LOW"
                 excludeFilter = rootProject.file('config/spotbugs/exclude.xml')
@@ -152,6 +173,83 @@ allprojects {
                 testImplementation enforcedPlatform(libs.junit.bom)
             }
 
+            // ArchUnit convention tests live in their own source set (src/archTest/java) so
+            // they can run per lint pass without dragging in the Spring-context test suite.
+            // Their dependencies are wired here — a service's build.gradle stays free of
+            // ArchUnit plumbing.
+            testing {
+                suites {
+                    archTest(JvmTestSuite) {
+                        useJUnitJupiter()
+                        dependencies {
+                            implementation project()
+                        }
+                    }
+                }
+            }
+            dependencies {
+                // useJUnitJupiter() supplies the JUnit engine/launcher; the BOMs pin versions.
+                archTestImplementation enforcedPlatform(libs.spring.boot.dependencies)
+                archTestImplementation enforcedPlatform(libs.junit.bom)
+                archTestImplementation libs.archunit
+                // The convention test references Spring annotations/types by class.
+                archTestImplementation libs.spring.beans
+                archTestImplementation libs.spring.context
+                archTestImplementation libs.spring.data.commons
+            }
+
+            // Hard coverage gate: >= 70% line coverage, enforced by `check`. Skipped
+            // automatically while a module has no tests (no execution data yet).
+            apply plugin: 'jacoco'
+            jacoco {
+                toolVersion = libs.versions.jacoco.get()
+            }
+            tasks.named('jacocoTestCoverageVerification').configure {
+                dependsOn tasks.named('test')
+                // Entry points, @Configuration wiring, and generated MapStruct impls are
+                // declarative/generated code — excluded from the gate.
+                classDirectories.setFrom(files(classDirectories.files.collect { dir ->
+                    fileTree(dir: dir, exclude: [
+                        '**/*Application.class',
+                        '**/config/**',
+                        '**/*MapperImpl.class',
+                        '**/*MapperImpl$*.class',
+                    ])
+                }))
+                violationRules {
+                    rule {
+                        limit {
+                            counter = 'LINE'
+                            value = 'COVEREDRATIO'
+                            minimum = 0.70
+                        }
+                    }
+                }
+            }
+
+            tasks.named('check').configure {
+                dependsOn testing.suites.named('archTest')
+                dependsOn tasks.named('jacocoTestCoverageVerification')
+            }
+
+            // Everything scripts/lint.sh needs, reachable through the root lintAll task in
+            // a single Gradle invocation. Deliberately excludes `test` (Spring context —
+            // too slow per Stop-hook turn) but includes archTest (plain JUnit, fast).
+            def lintTaskNames = [
+                'spotlessCheck',
+                'checkstyleMain', 'checkstyleTest',
+                'pmdMain', 'pmdTest',
+                'forbiddenApisMain', 'forbiddenApisTest',
+                'modernizer',
+                'spotbugsMain', 'spotbugsTest',
+                'compileJava', 'compileTestJava',
+                'archTest',
+            ]
+            def lintTasks = lintTaskNames.collect { tasks.named(it) }
+            rootProject.tasks.named('lintAll').configure {
+                dependsOn lintTasks
+            }
+
             tasks.withType(Test).configureEach {
                 systemProperty("junit.jupiter.extensions.autodetection.enabled", true)
                 systemProperty("user.timezone", "UTC")
@@ -180,4 +278,13 @@ tasks.register('checkGradleVersions', Exec) {
     group = 'verification'
     description = 'Checks for hardcoded versions in build.gradle files'
     commandLine 'bash', "${rootDir}/scripts/check-gradle-versions.sh"
+}
+
+// Single-invocation aggregate of every static check — scripts/lint.sh runs exactly this
+// (one Gradle daemon call per turn instead of eight). Each Java subproject attaches its
+// per-module lint tasks in the allprojects block above.
+tasks.register('lintAll') {
+    group = 'verification'
+    description = 'Aggregates all static analysis checks (Spotless, Checkstyle, PMD, Forbidden-APIs, Modernizer, SpotBugs, ErrorProne/NullAway compile, ArchUnit, Build Health)'
+    dependsOn 'buildHealth'
 }

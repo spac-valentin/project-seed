@@ -1,24 +1,27 @@
+# Single source of truth for every dependency and static-analysis tool version.
+# The ONE exemption: Gradle *plugin* versions are pinned in settings.gradle
+# pluginManagement — never here (no [plugins] section by design) and never in a
+# build.gradle. Tool versions (checkstyle/pmd/spotbugs/jacoco) are referenced from
+# build.gradle as libs.versions.<name>.get().
 [versions]
 archunit = "1.4.2"
 assertj = "3.27.7"
+checkstyle = "10.23.1"
 errorprone = "2.50.0"
-errorprone-plugin = "5.1.0"
 findsecbugs = "1.14.0"
-forbiddenapis = "3.10"
-instancio = "5.4.1"
-jib = "3.5.3"
+instancio = "5.6.0"
+jacoco = "0.8.13"
 jspecify = "1.0.0"
 junit = "6.1.1"
 lombok = "1.18.46"
 mapstruct = "1.6.3"
 mockito = "5.23.0"
-modernizer-plugin = "3.1.0"
 nullaway = "0.13.7"
+pmd = "7.7.0"
 postgresql = "42.7.12"
 slf4j = "2.0.18"
-spotbugs-plugin = "6.5.8"
+spotbugs = "4.10.2"
 spring-boot = "4.1.0"
-spring-dependency-management = "1.1.7"
 springdoc = "3.0.3"
 testcontainer = "1.21.4"
 
@@ -29,7 +32,6 @@ errorprone-core = { module = "com.google.errorprone:error_prone_core", version.r
 findsecbugs-plugin = { module = "com.h3xstream.findsecbugs:findsecbugs-plugin", version.ref = "findsecbugs" }
 flyway-core = { module = "org.flywaydb:flyway-core" }
 flyway-database-postgresql = { module = "org.flywaydb:flyway-database-postgresql" }
-spring-boot-flyway = { module = "org.springframework.boot:spring-boot-flyway" }
 instancio-core = { module = "org.instancio:instancio-core", version.ref = "instancio" }
 jakarta-persistence-api = { module = "jakarta.persistence:jakarta.persistence-api" }
 jspecify = { module = "org.jspecify:jspecify", version.ref = "jspecify" }
@@ -49,6 +51,7 @@ slf4j-api = { module = "org.slf4j:slf4j-api" }
 slf4j-bom = { module = "org.slf4j:slf4j-bom", version.ref = "slf4j" }
 spring-beans = { module = "org.springframework:spring-beans" }
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-flyway = { module = "org.springframework.boot:spring-boot-flyway" }
 spring-boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
 spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
@@ -76,12 +79,3 @@ testcontainers = [
     "postgresql",
     "testcontainers-junit-jupiter",
 ]
-
-[plugins]
-errorprone = { id = "net.ltgt.errorprone", version.ref = "errorprone-plugin" }
-forbiddenapis = { id = "de.thetaphi.forbiddenapis", version.ref = "forbiddenapis" }
-jib-gradle-plugin = { id = "com.google.cloud.tools.jib", version.ref = "jib" }
-modernizer = { id = "com.github.andygoossens.gradle-modernizer-plugin", version.ref = "modernizer-plugin" }
-spotbugs = { id = "com.github.spotbugs", version.ref = "spotbugs-plugin" }
-spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
-spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }

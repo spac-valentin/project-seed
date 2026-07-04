@@ -1,27 +1,34 @@
 #!/usr/bin/env bash
 #
-# Runs all static analysis checks: Spotless, Checkstyle, Build Health (dependency analysis),
-# and the Gradle version check.
+# End-of-turn quality gate. Runs every static analysis check through ONE Gradle
+# invocation of the root `lintAll` task (Spotless check, Checkstyle, PMD,
+# Forbidden-APIs, Modernizer, SpotBugs+FindSecBugs, ErrorProne+NullAway compile,
+# ArchUnit convention tests, Build Health), plus the bash-side Gradle version check.
 #
-# This is the single entry point for Java/Gradle maintenance checks — it's wired in
-# .claude/settings.json:
-#   - Stop, with --strict: the end-of-turn quality gate. Exits non-zero if any check
-#     actually failed, which the Stop hook uses to block completion until it's fixed.
-# Don't run checkstyleMain/buildHealth/checkGradleVersions by hand as a substitute for this
-# script; if a check is missing here, add it here instead of invoking it ad hoc.
+# Wired in .claude/settings.json:
+#   - Stop, with --strict: exits non-zero if any check failed, which the Stop hook
+#     uses to block turn completion until it's fixed.
+# Don't run the individual Gradle tasks by hand as a substitute for this script; if a
+# check is missing, add it to the `lintAll` task in the root build.gradle instead.
 #
-# Intentionally NOT run here: `./gradlew test` (ArchUnit included). Tests are slow (Spring
-# context startup) and the Stop hook fires after every turn, not just at feature completion —
-# running the full suite on every turn would tax routine conversation. Run tests explicitly
-# when verifying a change.
+# Formatting: this script runs `spotlessCheck` and NEVER `spotlessApply`. A Stop hook
+# must not mutate the working tree behind the agent's back (its file snapshots go
+# stale and subsequent edits mis-anchor). On a formatting failure, run
+#   ./gradlew spotlessApply
+# yourself, review the diff, and finish the turn.
 #
-# Skips Java/Gradle checks when no Java or build.gradle file has been modified
-# (compared to HEAD), so doc-only edits do not trigger expensive Gradle tasks.
+# Intentionally NOT run here: `./gradlew test` (Spring-context suites are too slow for
+# a per-turn hook). ArchUnit IS run — it lives in its own `archTest` source set with no
+# Spring context and finishes in seconds. Run the full test suite explicitly when
+# verifying a change.
+#
+# Skips Gradle checks when no Java or build.gradle file has been modified (compared to
+# HEAD), so doc-only edits do not trigger expensive Gradle tasks.
 #
 # Flags:
 #   --force    Run all checks even when no Java/Gradle files are dirty.
-#   --strict   Exit non-zero if any check fails. Without this flag, failures are reported
-#              but the script still exits 0.
+#   --strict   Exit non-zero if any check fails. Without this flag, failures are
+#              reported but the script still exits 0.
 #
 
 set -uo pipefail
@@ -72,28 +79,10 @@ run_gradle_check() {
 }
 
 if needs_java_lint; then
-    run_gradle_check "Spotless (formatting)" spotlessApply
+    # --continue so a single run reports ALL failing checks, not just the first.
+    run_gradle_check "lintAll (Spotless check / Checkstyle / PMD / Forbidden-APIs / Modernizer / SpotBugs / ErrorProne+NullAway / ArchUnit / Build Health)" \
+        lintAll --continue
 
-    echo ""
-    run_gradle_check "Checkstyle (conventions)" checkstyleMain checkstyleTest
-
-    # ASM-based tools (Forbidden-APIs, Modernizer, SpotBugs) cannot parse Java 25
-    # class files yet — their bundled ASM lags JDK releases. Plugins stay applied in
-    # build.gradle so the configuration surface is captured, but the tasks are skipped
-    # here until upstream catches up. Re-enable each line as its plugin gains Java 25
-    # support, and verify with: ./gradlew <task>.
-     run_gradle_check "Forbidden-APIs (banned signatures)" forbiddenApisMain forbiddenApisTest
-     run_gradle_check "Modernizer (legacy idioms)" modernizer
-     run_gradle_check "SpotBugs + FindSecBugs (bytecode bug + security scan)" spotbugsMain spotbugsTest
-
-    echo ""
-    run_gradle_check "PMD (design smells / complexity)" pmdMain pmdTest
-
-    echo ""
-    run_gradle_check "ErrorProne + NullAway (compile-time checks)" compileJava compileTestJava
-
-    echo ""
-    run_gradle_check "Build Health (dependency analysis)" buildHealth
     health_report="$root_dir/build/reports/dependency-analysis/build-health-report.txt"
     if [ -s "$health_report" ]; then
         echo "--- build-health-report.txt ---"
@@ -101,7 +90,7 @@ if needs_java_lint; then
         failed=true
     fi
 else
-    echo "=== Spotless / Checkstyle / Build Health: skipped (no Java or build.gradle changes) ==="
+    echo "=== lintAll: skipped (no Java or build.gradle changes) ==="
 fi
 
 echo ""
@@ -113,6 +102,7 @@ fi
 if [ "$strict" = true ] && [ "$failed" = true ]; then
     echo ""
     echo "lint.sh --strict: one or more checks failed — fix before finishing."
+    echo "(Formatting failures: run './gradlew spotlessApply' yourself — the hook only checks.)"
     exit 1
 fi
 

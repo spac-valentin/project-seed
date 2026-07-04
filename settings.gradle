@@ -1,16 +1,20 @@
 pluginManagement {
+    // Gradle PLUGIN versions are pinned here and ONLY here — this block is the single
+    // exemption from the "all versions live in gradle/libs.versions.toml" rule (the
+    // catalog deliberately has no [plugins] section, so the two can never drift).
+    // Library and tool versions still belong in the catalog.
     plugins {
         id 'com.autonomousapps.build-health' version '3.6.1'
         id 'com.autonomousapps.dependency-analysis' version '3.6.1'
 
-        id 'org.unbroken-dome.test-sets' version '4.1.0'
         id 'nl.littlerobots.version-catalog-update' version '1.1.0'
         id 'com.diffplug.spotless' version '8.4.0'
 
         id 'org.springframework.boot' version '4.1.0'
         id 'io.spring.dependency-management' version '1.1.7'
+        id 'com.google.cloud.tools.jib' version '3.5.3'
 
-        id 'net.ltgt.errorprone' version '4.1.0'
+        id 'net.ltgt.errorprone' version '5.1.0'
         id 'com.github.spotbugs' version '6.5.8'
         id 'de.thetaphi.forbiddenapis' version '3.10'
         id 'com.github.andygoossens.gradle-modernizer-plugin' version '1.14.0'
@@ -36,3 +40,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'project-seed'
+

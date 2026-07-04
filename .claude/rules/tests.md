@@ -2,6 +2,7 @@
 description: Test classification, structure, and library conventions
 paths:
   - "**/src/test/**/*.java"
+  - "**/src/archTest/**/*.java"
 ---
 
 ## Libraries
@@ -14,7 +15,7 @@ JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL / Pub/Sub emulator), 
 |------|----------|-------|
 | Unit | `src/test/.../<feature>/` | None — no Spring context |
 | Integration | `src/test/.../integration/` | Testcontainers (full Spring context) |
-| Architecture | `src/test/.../architecture/` | None |
+| Architecture | `src/archTest/.../architecture/` | None — own source set, run via `./gradlew <service>:archTest` (part of `check` and `scripts/lint.sh`) |
 | BDD | `src/test/.../bdd/` | As needed |
 
 ## Structure
@@ -28,7 +29,7 @@ JUnit 5, AssertJ, Mockito, Testcontainers (real PostgreSQL / Pub/Sub emulator), 
 - One logical outcome per test — multiple `assertThat()` calls are fine when they all verify the same result object (e.g., asserting multiple fields on a returned order). Prefer multiple small tests over one giant test.
 - Generate test data with **Instancio**, not hand-built fixtures, unless a shared builder/fake/mother exists in `shared/test-fixtures/`.
 - Mock at the boundaries only (outbound ports in service tests, services in controller tests). Never mock domain objects, records, or value objects.
-- Target ~70% line coverage as a guideline — not a build gate.
+- **Coverage is a hard gate**: `jacocoTestCoverageVerification` (wired into `./gradlew check` by the root `build.gradle`) fails the build below 70% line coverage. Entry-point `*Application` classes, `config/` wiring, and generated MapStruct `*MapperImpl` classes are excluded from the measurement; everything else counts. The gate is skipped only while a module has no tests at all.
 
 ```java
 @Test

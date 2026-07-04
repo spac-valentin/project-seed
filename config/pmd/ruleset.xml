@@ -12,6 +12,9 @@
 
     <exclude-pattern>.*/build/generated/.*</exclude-pattern>
     <exclude-pattern>.*/generated-sources/.*</exclude-pattern>
+    <!-- ArchUnit convention tests are declarative rule catalogs (many static fields by
+         design); complexity/design gates don't apply to them. -->
+    <exclude-pattern>.*/src/archTest/.*</exclude-pattern>
 
     <rule ref="category/java/bestpractices.xml">
         <exclude name="GuardLogStatement"/>

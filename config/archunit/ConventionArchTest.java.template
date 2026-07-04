@@ -54,7 +54,7 @@ class ConventionArchTest {
   // --- Port direction ---
 
   @ArchTest
-  static final ArchRule services_must_not_depend_on_adapters =
+  static final ArchRule ports_must_not_depend_on_adapters =
       noClasses()
           .that()
           .resideInAPackage("..port..")
@@ -62,6 +62,36 @@ class ConventionArchTest {
           .dependOnClassesThat()
           .resideInAnyPackage("..persistence..", "..messaging..", "..config..")
           .as("Port interfaces must not depend on adapter implementations")
+          .allowEmptyShould(true);
+
+  // --- Feature slices reach infrastructure through ports only ---
+
+  @ArchTest
+  static final ArchRule feature_services_must_depend_on_ports_not_adapters =
+      noClasses()
+          .that()
+          .haveSimpleNameEndingWith("Service")
+          .and()
+          .resideOutsideOfPackages("..persistence..", "..messaging..", "..config..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("..persistence..", "..messaging..", "..config..")
+          .as(
+              "Feature services must reach persistence/messaging through outbound port"
+                  + " interfaces in port/, never adapter implementations")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule controllers_must_not_bypass_feature_services =
+      noClasses()
+          .that()
+          .haveSimpleNameEndingWith("Controller")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("..persistence..", "..messaging..", "..port..")
+          .as(
+              "Controllers call their feature service; they must not touch adapters or"
+                  + " outbound ports directly")
           .allowEmptyShould(true);
 
   // --- Constructor injection only ---
@@ -134,11 +164,12 @@ class ConventionArchTest {
           .haveSimpleNameNotEndingWith("MapperImpl")
           .should()
           .haveSimpleNameEndingWith("Impl")
-          .as("Do not suffix classes with 'Impl' — name after the use-case/role instead"
-              + " (e.g. 'CreateOrderService', not 'OrderServiceImpl'). Generated MapStruct"
-              + " mapper impls are exempt — they're tool-authored, not hand-named (the"
-              + " @Generated annotation MapStruct adds has source-only retention, so it"
-              + " can't be checked here — filter by name instead).");
+          .as(
+              "Do not suffix classes with 'Impl' — name after the use-case/role instead"
+                  + " (e.g. 'CreateOrderService', not 'OrderServiceImpl'). Generated MapStruct"
+                  + " mapper impls are exempt — they're tool-authored, not hand-named (the"
+                  + " @Generated annotation MapStruct adds has source-only retention, so it"
+                  + " can't be checked here — filter by name instead).");
 
   // --- Domain exceptions must be unchecked ---
 
@@ -151,8 +182,9 @@ class ConventionArchTest {
           .haveSimpleNameEndingWith("Exception")
           .should()
           .beAssignableTo(RuntimeException.class)
-          .as("Domain exceptions must be unchecked — extend RuntimeException, not a checked"
-              + " Exception")
+          .as(
+              "Domain exceptions must be unchecked — extend RuntimeException, not a checked"
+                  + " Exception")
           .allowEmptyShould(true);
 
   // --- Transaction boundaries live on the persistence adapter, not the service ---
@@ -165,8 +197,21 @@ class ConventionArchTest {
           .haveSimpleNameEndingWith("Service")
           .should()
           .beAnnotatedWith("org.springframework.transaction.annotation.Transactional")
-          .as("Feature services must not be annotated with @Transactional — transaction"
-              + " boundaries belong on the persistence adapter implementation")
+          .as(
+              "Feature services must not be annotated with @Transactional — transaction"
+                  + " boundaries belong on the persistence adapter implementation")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule feature_services_must_not_be_transactional_at_class_level =
+      noClasses()
+          .that()
+          .haveSimpleNameEndingWith("Service")
+          .should()
+          .beAnnotatedWith("org.springframework.transaction.annotation.Transactional")
+          .as(
+              "Feature services must not be annotated with @Transactional at class level —"
+                  + " transaction boundaries belong on the persistence adapter implementation")
           .allowEmptyShould(true);
 
   // --- Aggregate roots extend AggregateRoot and must not be records ---
@@ -176,8 +221,9 @@ class ConventionArchTest {
       classes()
           .that(areAggregateRoots())
           .should(notBeARecord())
-          .as("Aggregate roots extend AggregateRoot and must be plain immutable classes, not"
-              + " records — records cannot extend a base class")
+          .as(
+              "Aggregate roots extend AggregateRoot and must be plain immutable classes, not"
+                  + " records — records cannot extend a base class")
           .allowEmptyShould(true);
 
   private static DescribedPredicate<JavaClass> areAggregateRoots() {

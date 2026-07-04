@@ -27,10 +27,11 @@ See [.claude/rules/adr.md](../../.claude/rules/adr.md) for when an ADR is requir
 
 | Path | Purpose |
 |------|---------|
-| [`scripts/lint.sh`](../../scripts/lint.sh) | Spotless + Checkstyle + Build Health + version check — fires on every Stop hook |
-| [`scripts/check-gradle-versions.sh`](../../scripts/check-gradle-versions.sh) | Rejects hardcoded versions in `build.gradle` |
+| [`scripts/lint.sh`](../../scripts/lint.sh) | One `./gradlew lintAll` invocation: Spotless check, Checkstyle, PMD, Forbidden-APIs, Modernizer, SpotBugs, ErrorProne+NullAway, ArchUnit (`archTest`), Build Health — plus version check. Fires on every Stop hook |
+| [`scripts/check-gradle-versions.sh`](../../scripts/check-gradle-versions.sh) | Rejects hardcoded versions in `build.gradle` (incl. `toolVersion`); plugin versions in `settings.gradle` `pluginManagement` are the single exemption |
 | [`scripts/new-service.sh`](../../scripts/new-service.sh) | Scaffolds a new Spring Boot service module |
 | [`config/checkstyle/checkstyle.xml`](../../config/checkstyle/checkstyle.xml) | Bans `System.out`, `@Data`, `@Value`, `@Getter/@Setter`, legacy date types, MapStruct `componentModel = "spring"` |
-| [`config/archunit/ConventionArchTest.java.template`](../../config/archunit/ConventionArchTest.java.template) | Per-service architecture rules — copied into every new service |
+| [`config/archunit/ConventionArchTest.java.template`](../../config/archunit/ConventionArchTest.java.template) | Per-service architecture rules — copied into every new service's `src/archTest/java` |
+| [`.claude/hooks/rules-injector.py`](../../.claude/hooks/rules-injector.py) | PostToolUse hook — injects matching `.claude/rules/*.md` right after `Write`/`Edit`, closing the new-file gap where rules only load on read |
 | [`.githooks/commit-msg`](../../.githooks/commit-msg) | Enforces Conventional Commits format |
 

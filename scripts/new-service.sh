@@ -63,6 +63,9 @@ MAIN_JAVA="$SERVICE_DIR/src/main/java/$PACKAGE_PATH"
 MAIN_RESOURCES="$SERVICE_DIR/src/main/resources"
 TEST_JAVA="$SERVICE_DIR/src/test/java/$PACKAGE_PATH"
 TEST_RESOURCES="$SERVICE_DIR/src/test/resources"
+# ArchUnit convention tests live in their own source set (root build.gradle wires the
+# archTest suite + its dependencies) so lint can run them without the Spring test suite.
+ARCH_TEST_JAVA="$SERVICE_DIR/src/archTest/java/$PACKAGE_PATH"
 
 VERTICAL_SLICE_PACKAGES=(model port persistence messaging exception config)
 
@@ -73,8 +76,9 @@ done
 # Placeholder for the first feature package — agents replace it with the real one.
 mkdir -p "$MAIN_JAVA/_feature_placeholder"
 mkdir -p "$MAIN_RESOURCES"
-mkdir -p "$TEST_JAVA/architecture"
+mkdir -p "$TEST_JAVA"
 mkdir -p "$TEST_RESOURCES"
+mkdir -p "$ARCH_TEST_JAVA/architecture"
 
 echo "  Created directory structure"
 
@@ -93,12 +97,6 @@ dependencies {
     implementation libs.spring.boot.starter.web
     implementation libs.spring.boot.starter.actuator
     implementation libs.springdoc.openapi.starter.webmvc.ui
-
-    testImplementation libs.spring.boot.starter.test
-    testImplementation libs.junit.jupiter
-    testRuntimeOnly libs.junit.platform.launcher
-    testImplementation libs.archunit
-    testImplementation libs.spring.data.commons
 }
 GRADLE
 
@@ -181,8 +179,8 @@ if [[ ! -f "$TEMPLATE" ]]; then
   echo "Warning: template not found at $TEMPLATE — skipping ArchUnit test"
 else
   sed -e "s|__FULL_PACKAGE__|$FULL_PACKAGE|g" \
-    "$TEMPLATE" > "$TEST_JAVA/architecture/ConventionArchTest.java"
-  echo "  Created ConventionArchTest.java"
+    "$TEMPLATE" > "$ARCH_TEST_JAVA/architecture/ConventionArchTest.java"
+  echo "  Created ConventionArchTest.java (src/archTest — run with ./gradlew $SERVICE_NAME:archTest)"
 fi
 
 # --- 7. Generate dependency lock file ---
@@ -204,8 +202,12 @@ echo ""
 echo "Done. Next steps:"
 echo "  1. Replace src/main/java/$PACKAGE_PATH/_feature_placeholder/ with your first feature package."
 echo "  2. Commit the generated gradle.lockfile alongside the rest of the scaffold."
-echo "  3. Verify: ./gradlew $SERVICE_NAME:build"
-echo "  4. The generated build.gradle is intentionally minimal — add Lombok, MapStruct,"
+echo "  3. Verify: ./gradlew $SERVICE_NAME:build   (runs ArchUnit archTest + the coverage gate)"
+echo "  4. The generated build.gradle is intentionally minimal — even test dependencies are"
+echo "     omitted. With your first test, add libs.spring.boot.starter.test, libs.junit.jupiter,"
+echo "     and testRuntimeOnly libs.junit.platform.launcher; add Lombok, MapStruct,"
 echo "     spring-boot-starter-validation, Mockito, or AssertJ (via gradle/libs.versions.toml,"
 echo "     never raw coordinates) only when your first feature actually needs them. Pre-declaring"
 echo "     unused deps makes './gradlew buildHealth' flag them as dead weight from day one."
+echo "     Remember to regenerate the lockfile after any dependency change:"
+echo "       ./gradlew :$SERVICE_NAME:dependencies --write-locks"
