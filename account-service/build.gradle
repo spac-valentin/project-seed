@@ -2,9 +2,26 @@ plugins {
     id 'java'
     id 'org.springframework.boot'
     id 'io.spring.dependency-management'
+    id 'com.google.cloud.tools.jib'
 }
 
 group = 'ro.vspac'
+
+jib {
+    from {
+        image = 'eclipse-temurin:25-jre-alpine'
+    }
+    to {
+        image = 'account-service:latest'
+    }
+    container {
+        ports = ['8080']
+    }
+}
+
+tasks.named('jib') { notCompatibleWithConfigurationCache('Jib does not support configuration cache') }
+tasks.named('jibDockerBuild') { notCompatibleWithConfigurationCache('Jib does not support configuration cache') }
+tasks.named('jibBuildTar') { notCompatibleWithConfigurationCache('Jib does not support configuration cache') }
 
 dependencies {
     implementation libs.spring.boot.starter.web

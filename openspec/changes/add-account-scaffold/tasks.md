@@ -30,22 +30,22 @@ No service layer for the scaffold — `HelloController` returns a static respons
 
 ## E. Cross-cutting
 
-- [ ] E.1 Image build via Jib: confirm plugin version pinned in `settings.gradle` `pluginManagement`
-- [ ] E.2 Apply plugin in `account-service/build.gradle` via bare `id 'com.google.cloud.tools.jib'` (no version — resolves from `pluginManagement`)
-- [ ] E.3 Configure default image: `to.image = "account-service:latest"`, `from.image = "eclipse-temurin:25-jre-alpine"`, `container.ports = ["8080"]`
-- [ ] E.4 Verify locally: `./gradlew :account-service:jibDockerBuild` produces the image
-- [ ] E.5 Helm chart: `Chart.yaml` (`apiVersion: v2`, `type: application`, `name: account-service`, `version: 0.1.0`)
-- [ ] E.6 `values.yaml` with: `image.repository`, `image.tag`, `image.pullPolicy`, `replicaCount`, `service.type`, `service.port`, `resources`, `nodeSelector`, `tolerations`, `affinity`, `springProfile`
-- [ ] E.7 `templates/_helpers.tpl` with `fullname`, `labels`, `selectorLabels` helpers
-- [ ] E.8 `templates/deployment.yaml` — `replicas: {{ .Values.replicaCount }}` (default 1), `containerPort: 8080`, liveness probe `/actuator/health/liveness`, readiness probe `/actuator/health/readiness`, `imagePullPolicy: IfNotPresent`, env `SPRING_PROFILES_ACTIVE` injected from ConfigMap, resources from values
-- [ ] E.9 `templates/service.yaml` — `ClusterIP`, port 8080, selector matching `selectorLabels`
-- [ ] E.10 `templates/serviceaccount.yaml` — named after chart, no special permissions
-- [ ] E.11 `templates/configmap.yaml` — carries `SPRING_PROFILES_ACTIVE` keyed off `.Values.springProfile` (default `local`)
-- [ ] E.12 `helm lint helm/account-service` passes; `helm template` renders without errors
-- [ ] E.13 Verify default render: exactly one Deployment with `replicas: 1`, `containerPort: 8080`, `imagePullPolicy: IfNotPresent`, both probe paths; one ClusterIP Service on port 8080; one ConfigMap with `SPRING_PROFILES_ACTIVE: local`
-- [ ] E.14 `account-service/README.md` documents the install loop: `jibDockerBuild` → load image → `helm install` → `port-forward` → `curl /api/v1/hello`
-- [ ] E.15 README documents uninstall (`helm uninstall account-service`) and rolling redeploy (`helm upgrade`)
-- [ ] E.16 README links to specs and design
+- [x] E.1 Image build via Jib: confirm plugin version pinned in `settings.gradle` `pluginManagement`
+- [x] E.2 Apply plugin in `account-service/build.gradle` via bare `id 'com.google.cloud.tools.jib'` (no version — resolves from `pluginManagement`)
+- [x] E.3 Configure default image: `to.image = "account-service:latest"`, `from.image = "eclipse-temurin:25-jre-alpine"`, `container.ports = ["8080"]`
+- [x] E.4 Verify locally: `./gradlew :account-service:jibDockerBuild` produces the image
+- [x] E.5 Helm chart: `Chart.yaml` (`apiVersion: v2`, `type: application`, `name: account-service`, `version: 0.1.0`)
+- [x] E.6 `values.yaml` with: `image.repository`, `image.tag`, `image.pullPolicy`, `replicaCount`, `service.type`, `service.port`, `resources`, `nodeSelector`, `tolerations`, `affinity`, `springProfile`
+- [x] E.7 `templates/_helpers.tpl` with `fullname`, `labels`, `selectorLabels` helpers
+- [x] E.8 `templates/deployment.yaml` — `replicas: {{ .Values.replicaCount }}` (default 1), `containerPort: 8080`, liveness probe `/actuator/health/liveness`, readiness probe `/actuator/health/readiness`, `imagePullPolicy: IfNotPresent`, env `SPRING_PROFILES_ACTIVE` injected from ConfigMap, resources from values
+- [x] E.9 `templates/service.yaml` — `ClusterIP`, port 8080, selector matching `selectorLabels`
+- [x] E.10 `templates/serviceaccount.yaml` — named after chart, no special permissions
+- [x] E.11 `templates/configmap.yaml` — carries `SPRING_PROFILES_ACTIVE` keyed off `.Values.springProfile` (default `local`)
+- [x] E.12 `helm lint helm/account-service` passes; `helm template` renders without errors
+- [x] E.13 Verify default render: exactly one Deployment with `replicas: 1`, `containerPort: 8080`, `imagePullPolicy: IfNotPresent`, both probe paths; one ClusterIP Service on port 8080; one ConfigMap with `SPRING_PROFILES_ACTIVE: local`
+- [x] E.14 `account-service/README.md` documents the install loop: `jibDockerBuild` → load image → `helm install` → `port-forward` → `curl /api/v1/hello`
+- [x] E.15 README documents uninstall (`helm uninstall account-service`) and rolling redeploy (`helm upgrade`)
+- [x] E.16 README links to specs and design
 
 ## Build & verify
 
