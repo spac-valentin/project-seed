@@ -2,12 +2,12 @@
 
 ## 0. Skeleton
 
-- [ ] 0.1 Run `scripts/new-service.sh account-service` (or invoke the `new-service` skill) to scaffold `account-service/` with `build.gradle`, `application.yml`, `AccountServiceApplication.java`, ArchUnit convention test, `settings.gradle` registration
-- [ ] 0.2 Confirm package layout matches ADR-0002: `ro.vspac.accountservice.{model, port, persistence, messaging, exception, config, hello}`
-- [ ] 0.3 Springdoc OpenAPI: confirm `/v3/api-docs` and `/swagger-ui.html` are exposed
-- [ ] 0.4 Spring profiles `local`, `test`, `prod` with profile-specific YAML files (empty placeholders for future changes)
-- [ ] 0.5 Update root `AGENTS.md` to register `account-service` in the services list
-- [ ] 0.6 `hello/` feature package: stub `HelloController` exposing `GET /api/v1/hello`, `HelloResponse(String message)` record
+- [x] 0.1 Run `scripts/new-service.sh account-service` (or invoke the `new-service` skill) to scaffold `account-service/` with `build.gradle`, `application.yml`, `AccountServiceApplication.java`, ArchUnit convention test, `settings.gradle` registration
+- [x] 0.2 Confirm package layout matches ADR-0002: `ro.vspac.accountservice.{model, port, persistence, messaging, exception, config, hello}`
+- [x] 0.3 Springdoc OpenAPI: confirm `/v3/api-docs` and `/swagger-ui.html` are exposed
+- [x] 0.4 Spring profiles `local`, `test`, `prod` with profile-specific YAML files (empty placeholders for future changes)
+- [x] 0.5 Update root `AGENTS.md` to register `account-service` in the services list
+- [x] 0.6 `hello/` feature package: stub `HelloController` exposing `GET /api/v1/hello`, `HelloResponse(String message)` record
 
 ## A. Domain model
 
@@ -23,10 +23,10 @@ No service layer for the scaffold — `HelloController` returns a static respons
 
 ## D. Controllers & DTOs
 
-- [ ] D.1 `HelloController` returns `{"message":"Hello"}`
-- [ ] D.2 OpenAPI `@Operation` annotation with summary and example response
-- [ ] D.3 Unit test for `HelloController` via MockMvc
-- [ ] D.4 Integration test hitting `/api/v1/hello` against a running `@SpringBootTest` context
+- [x] D.1 `HelloController` returns `{"message":"Hello"}`
+- [x] D.2 OpenAPI `@Operation` annotation with summary and example response
+- [x] D.3 Unit test for `HelloController` via MockMvc
+- [x] D.4 Integration test hitting `/api/v1/hello` against a running `@SpringBootTest` context
 
 ## E. Cross-cutting
 

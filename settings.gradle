@@ -41,3 +41,5 @@ dependencyResolutionManagement {
 
 rootProject.name = 'project-seed'
 
+
+include 'account-service'
