@@ -99,6 +99,54 @@ After completing all artifacts, summarize:
   - Do NOT copy `<context>`, `<rules>`, `<project_context>` blocks into the artifact
   - These guide what you write, but should never appear in the output
 
+**Tasks artifact: layer-by-layer structure (MANDATORY)**
+
+When creating the `tasks` artifact, structure it using the layer-by-layer sections
+defined in `.claude/skills/implement/skill.md`. Each layer becomes a commit boundary
+during implementation:
+
+```markdown
+## 0. Skeleton
+- [ ] 0.1 <structural scaffolding task — interfaces, stubs, config wiring>
+- [ ] 0.2 ...
+
+## A. Domain model
+- [ ] A.1 <entity/VO behavior, validation, domain events>
+- [ ] A.2 <domain unit tests>
+
+## B. Persistence & messaging
+- [ ] B.1 <Flyway migrations>
+- [ ] B.2 <JPA/JDBC adapters implementing ports>
+- [ ] B.3 <Pub/Sub adapters>
+- [ ] B.4 <adapter integration tests>
+
+## C. Services
+- [ ] C.1 <business logic replacing TODO stubs>
+- [ ] C.2 <service unit tests with mocked ports>
+
+## D. Controllers & DTOs
+- [ ] D.1 <REST endpoint, request/response records, mappers>
+- [ ] D.2 <controller integration tests>
+- [ ] D.3 <OpenAPI annotations>
+
+## E. Cross-cutting (if needed)
+- [ ] E.1 <exception handlers, observability, caching>
+
+## Build & verify
+- [ ] ...
+
+## OpenSpec finalization
+- [ ] ...
+```
+
+Rules:
+- A task must belong to exactly one layer — never span layers
+- If a natural task spans two layers (e.g., migration in B + service method in C),
+  split into two tasks in their respective layers
+- Layer 0 (Skeleton) always exists — it defines the contracts all other layers implement
+- Layers A–E may be empty if not applicable (omit empty sections)
+- Tasks within a layer are numbered with the layer prefix (0.1, A.1, B.2, etc.)
+
 **Guardrails**
 - Create ALL artifacts needed for implementation (as defined by schema's `apply.requires`)
 - Always read dependency artifacts before creating a new one

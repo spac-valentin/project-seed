@@ -72,8 +72,31 @@ rules:
     - Document alternatives considered for non-obvious decisions.
   tasks:
     - Tasks should be completable in under ~2h each.
-    - End with a "Build & verify" section (spotless, checkstyle, test, lint, helm lint).
-    - End with an "OpenSpec finalization" section (status + archive).
+    - "Structure tasks in the layer-by-layer order defined in
+      .claude/skills/implement/skill.md. The sections MUST follow this
+      sequence:"
+    - "## 0. Skeleton — structural scaffolding (interfaces, stubs, wiring).
+      No business logic. Methods throw UnsupportedOperationException with a
+      TODO comment describing what will be added in which layer."
+    - "## A. Domain model — entity/VO behavior, validation, domain events.
+      Unit tests for domain logic."
+    - "## B. Persistence & messaging — JPA adapters, Pub/Sub adapters,
+      Flyway migrations. Integration tests for adapters."
+    - "## C. Services — business logic replacing TODO stubs. Unit tests
+      with mocked ports."
+    - "## D. Controllers & DTOs — REST endpoints, request/response records,
+      mappers. Integration tests (WebMvcTest or SpringBootTest)."
+    - "## E. Cross-cutting — exception handlers, observability, config,
+      OpenAPI annotations. Only if needed."
+    - "## Build & verify — spotless, checkstyle, test, lint, helm lint."
+    - "## OpenSpec finalization — status + archive."
+    - Each layer section is a commit boundary. The agent stops after each
+      layer for human review before committing and proceeding.
+    - Tasks within a layer can be numbered (e.g., A.1, A.2) but must not
+      cross layer boundaries.
+    - If a task naturally spans two layers (e.g., a migration in B and a
+      service method in C that uses it), split it into two tasks in their
+      respective layers.
   spec:
     - Use "## ADDED Requirements" for new, "## MODIFIED Requirements" when extending.
     - Each Requirement has a SHALL/MUST normative sentence; scenarios use WHEN/THEN.
