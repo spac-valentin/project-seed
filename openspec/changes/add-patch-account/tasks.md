@@ -1,14 +1,23 @@
-## 1. Domain + exceptions
+## 0. Skeleton
 
-- [ ] 1.1 Extend the sealed `AccountEvent` catalog with `account.overdraft_limit_changed` and `account.display_name_changed`
-- [ ] 1.2 Add error types: `UnsupportedPatchFieldsException` (→ 422 `UNSUPPORTED_PATCH_FIELDS`), `InvalidDisplayNameException` (→ 422 `INVALID_DISPLAY_NAME`), `OverdraftLowerThanUsedException` (→ 422 `OVERDRAFT_LOWER_THAN_USED`)
-- [ ] 1.3 `AccountClosedException` (→ 409 `ACCOUNT_CLOSED`) — reuse for PATCH-on-closed; also used by debit/credit later
+- [ ] 0.1 `patchaccount/` feature package: stub `PatchAccountService`, stub `PatchAccountController` (`PATCH /api/v1/accounts/{id}` accepting `application/merge-patch+json`)
+- [ ] 0.2 Define `PatchAccountRequest(Optional<Long> overdraftLimitMinor, Optional<String> displayName)` record
+- [ ] 0.3 Add error types: `UnsupportedPatchFieldsException`, `InvalidDisplayNameException`, `OverdraftLowerThanUsedException` (bodies deferred)
+- [ ] 0.4 Wire `PatchAccountService` bean in config
 
-## 2. PATCH endpoint
+## A. Domain model
 
-- [ ] 2.1 `patchaccount/` feature package: `PatchAccountService`, `PatchAccountController` (`PATCH /api/v1/accounts/{id}`) accepting `application/merge-patch+json`
-- [ ] 2.2 Define `PatchAccountRequest(Optional<Long> overdraftLimitMinor, Optional<String> displayName)` — Jackson is configured to fail-on-unknown-properties for this DTO (or pre-parse the JSON to a tree and reject keys not in `{overdraftLimitMinor, displayName}` before binding)
-- [ ] 2.3 Service flow:
+- [ ] A.1 Extend the sealed `AccountEvent` catalog with `account.overdraft_limit_changed` and `account.display_name_changed`
+- [ ] A.2 Flesh out exception mappings: `UnsupportedPatchFieldsException` → 422 `UNSUPPORTED_PATCH_FIELDS`, `InvalidDisplayNameException` → 422 `INVALID_DISPLAY_NAME`, `OverdraftLowerThanUsedException` → 422 `OVERDRAFT_LOWER_THAN_USED`
+- [ ] A.3 `AccountClosedException` (→ 409 `ACCOUNT_CLOSED`) — reuse for PATCH-on-closed; also used by debit/credit later
+
+## B. Persistence & messaging
+
+No new persistence or messaging adapters needed — reuses existing ports and outbox.
+
+## C. Services
+
+- [ ] C.1 Implement `PatchAccountService`:
   - Idempotency guard
   - `findByIdForUpdate` (lock + return `aggregateSeqNo` if needed)
   - Reject if `status == CLOSED` → 409 `ACCOUNT_CLOSED`
@@ -17,12 +26,13 @@
   - Compute changes: only fields whose new value differs from current value
   - If no changes: skip persistence and outbox emit; return 200 OK with unchanged resource
   - Else: save updated row; enqueue events per changed field (each gets its own `aggregateSeqNo` if multiple)
-- [ ] 2.4 OpenAPI annotations + examples; document RFC 7396 content type; surface 24h idempotency contract
+- [ ] C.2 Unit tests covering each field combination, including unknown-field rejection and no-op behavior
 
-## 3. Tests
+## D. Controllers & DTOs
 
-- [ ] 3.1 Unit tests covering each field combination, including unknown-field rejection and no-op behavior
-- [ ] 3.2 Integration tests:
+- [ ] D.1 Finalize `PatchAccountController`: Jackson configured to fail-on-unknown-properties for this DTO (or pre-parse the JSON to a tree and reject keys not in `{overdraftLimitMinor, displayName}` before binding)
+- [ ] D.2 OpenAPI annotations + examples; document RFC 7396 content type; surface 24h idempotency contract
+- [ ] D.3 Integration tests:
   - Raise overdraft → 200 + `account.overdraft_limit_changed` event with `previousLimit`/`newLimit`
   - Change `displayName` → 200 + `account.display_name_changed` event
   - Change both → 200 + both events (two distinct `aggregateSeqNo` values, monotonically increasing)
@@ -36,15 +46,15 @@
   - Lower overdraft to amount below seeded `|balance_minor|` < 0 → 422 `OVERDRAFT_LOWER_THAN_USED`
   - Idempotent PATCH replay returns cached response
 
-## 4. Build & verify
+## Build & verify
 
-- [ ] 4.1 `./gradlew :services:account-service:spotlessApply`
-- [ ] 4.2 `./gradlew :services:account-service:checkstyleMain`
-- [ ] 4.3 `./gradlew :services:account-service:test`
-- [ ] 4.4 `scripts/lint.sh` clean
-- [ ] 4.5 `helm lint services/account-service/deploy/helm/account-service`
+- [ ] V.1 `./gradlew :services:account-service:spotlessApply`
+- [ ] V.2 `./gradlew :services:account-service:checkstyleMain`
+- [ ] V.3 `./gradlew :services:account-service:test`
+- [ ] V.4 `scripts/lint.sh` clean
+- [ ] V.5 `helm lint services/account-service/deploy/helm/account-service`
 
-## 5. OpenSpec finalization
+## OpenSpec finalization
 
-- [ ] 5.1 `openspec status --change "add-patch-account"` reports all artifacts done
-- [ ] 5.2 After implementation and merge, run `/opsx:archive add-patch-account`
+- [ ] F.1 `openspec status --change "add-patch-account"` reports all artifacts done
+- [ ] F.2 After implementation and merge, run `/opsx:archive add-patch-account`

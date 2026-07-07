@@ -1,63 +1,61 @@
-## 1. Persistence foundation
+## 0. Skeleton
 
-- [x] 1.1 Add `libs.versions.toml` aliases: `spring-boot-starter-data-jpa`, `flyway-core`, `postgresql`
-- [x] 1.2 Wire into `services/account-service/build.gradle` via `libs.<alias>`
-- [x] 1.3 Configure `lock_timeout=5s`, `statement_timeout=10s` in `application.yml`
-- [x] 1.4 Flyway `V001__account.sql`: full column set per design D1 — `id UUID PK`, `customer_id`, `currency CHAR(3)`, `display_name`, `status`, `balance_minor BIGINT`, `overdraft_limit_minor BIGINT`, `next_event_seq BIGINT NOT NULL DEFAULT 1`, `opened_at TIMESTAMPTZ`, `closed_at TIMESTAMPTZ NULL`, `version BIGINT`, `INDEX(customer_id)`
-- [x] 1.5 Local-dev `docker-compose.yml` adds Postgres under `services/account-service/local-dev/`
-- [x] 1.6 Testcontainers Postgres wired in test profile via `@Bean`
+- [ ] 0.1 Add `libs.versions.toml` aliases: `spring-boot-starter-data-jpa`, `flyway-core`, `postgresql`
+- [ ] 0.2 Wire into `services/account-service/build.gradle` via `libs.<alias>`
+- [ ] 0.3 Stub `AccountPersistencePort.list(filters, pageable)` interface
+- [ ] 0.4 `listaccounts/` feature package: stub `ListAccountsService`, stub `ListAccountsController` (`GET /api/v1/accounts`), `AccountResponse` record
+- [ ] 0.5 Stub `GlobalExceptionHandler` (`@ControllerAdvice`) — empty, wired
 
-## 2. Domain + persistence layer
+## A. Domain model
 
-- [x] 2.1 Add domain entity `Account` (`@Builder(toBuilder=true)`) and enum `AccountStatus { OPEN, FROZEN, CLOSED }`
-- [x] 2.2 Add typed id wrapper `AccountId` (record)
-- [x] 2.3 Define `AccountPersistencePort.list(filters, pageable)`
-- [x] 2.4 `AccountJpaEntity` + Spring Data JPA repository implementing the port
-- [x] 2.5 MapStruct mapper between `AccountJpaEntity` and domain `Account`
+- [ ] A.1 Add domain entity `Account` (`@Builder(toBuilder=true)`) and enum `AccountStatus { OPEN, FROZEN, CLOSED }`
+- [ ] A.2 Add typed id wrapper `AccountId` (record)
+- [ ] A.3 Add base `AccountServiceException` and concrete `InvalidPageSizeException` / `InvalidFilterValueException`
+- [ ] A.4 ArchUnit verifies: domain `Account` has no Spring/JPA/jakarta.validation imports; ports end with `Port`; no `@Autowired` on fields; no `@Component`/`@Service`; no `System.out`
 
-## 3. Error handling (RFC 9457 Problem Details)
+## B. Persistence & messaging
 
-- [x] 3.1 Add base `AccountServiceException` and concrete `InvalidPageSizeException` / `InvalidFilterValueException` as needed
-- [x] 3.2 `GlobalExceptionHandler` (`@ControllerAdvice`) mapping every exception to an RFC 9457 `ProblemDetail` (`Content-Type: application/problem+json`, per [.claude/rules/controllers.md](../../../.claude/rules/controllers.md)) with the spec's HTTP status
-- [x] 3.3 Unit tests for the mapping table
+- [ ] B.1 Configure `lock_timeout=5s`, `statement_timeout=10s` in `application.yml`
+- [ ] B.2 Flyway `V001__account.sql`: full column set per design D1 — `id UUID PK`, `customer_id`, `currency CHAR(3)`, `display_name`, `status`, `balance_minor BIGINT`, `overdraft_limit_minor BIGINT`, `next_event_seq BIGINT NOT NULL DEFAULT 1`, `opened_at TIMESTAMPTZ`, `closed_at TIMESTAMPTZ NULL`, `version BIGINT`, `INDEX(customer_id)`
+- [ ] B.3 Local-dev `docker-compose.yml` adds Postgres under `services/account-service/local-dev/`
+- [ ] B.4 Testcontainers Postgres wired in test profile via `@Bean`
+- [ ] B.5 `AccountJpaEntity` + Spring Data JPA repository implementing the port
+- [ ] B.6 MapStruct mapper between `AccountJpaEntity` and domain `Account`
 
-## 4. List endpoint
+## C. Services
 
-- [x] 4.1 `listaccounts/` feature package: `ListAccountsService`, `ListAccountsController` (`GET /api/v1/accounts`)
-- [x] 4.2 `Pageable` parameters (`page`, `size`, `sort`); default sort `openedAt DESC`; default page size `50`; max page size `200` (values above clamped)
-- [x] 4.3 Optional filters `customerId`, `status`, `currency` (AND-combined); invalid values → 400
-- [x] 4.4 `AccountResponse` DTO; MapStruct mapper from `Account`
-- [x] 4.5 OpenAPI `@Operation` annotations with example response
-- [x] 4.6 Unit tests for the service with mocked port
-- [x] 4.7 Integration tests with Testcontainers + seeded data: filter by `customerId`; page size clamp at 200; default page size 50; empty page when no data; invalid status value → 400
+- [ ] C.1 Implement `ListAccountsService`: `Pageable` parameters (`page`, `size`, `sort`); default sort `openedAt DESC`; default page size `50`; max page size `200` (values above clamped)
+- [ ] C.2 Optional filters `customerId`, `status`, `currency` (AND-combined); invalid values → 400
+- [ ] C.3 `GlobalExceptionHandler` mapping every exception to an RFC 9457 `ProblemDetail` (`Content-Type: application/problem+json`)
+- [ ] C.4 Unit tests for the service with mocked port
+- [ ] C.5 Unit tests for the exception mapping table
 
-## 5. Architecture tests
+## D. Controllers & DTOs
 
-- [x] 5.1 ArchUnit verifies: domain `Account` has no Spring/JPA/jakarta.validation imports; ports end with `Port`; no `@Autowired` on fields; no `@Component`/`@Service`; no `System.out`
+- [ ] D.1 Finalize `ListAccountsController` wiring, `AccountResponse` DTO, MapStruct mapper from `Account`
+- [ ] D.2 OpenAPI `@Operation` annotations with example response
+- [ ] D.3 Integration tests with Testcontainers + seeded data: filter by `customerId`; page size clamp at 200; default page size 50; empty page when no data; invalid status value → 400
 
-## 6. Helm chart additions
+## E. Cross-cutting
 
-- [x] 6.1 Extend `values.yaml` with `database.{host, port, name, username, passwordSecretName}`
-- [x] 6.2 Extend the existing ConfigMap template to include `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` derived from values
-- [x] 6.3 Extend the Deployment template to inject `SPRING_DATASOURCE_PASSWORD` from the referenced Secret via `valueFrom.secretKeyRef`
-- [x] 6.4 `helm template` with defaults renders a valid Deployment + ConfigMap pointing at the local-dev Postgres; `helm lint` clean
+- [ ] E.1 Helm chart: extend `values.yaml` with `database.{host, port, name, username, passwordSecretName}`
+- [ ] E.2 Extend the existing ConfigMap template to include `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` derived from values
+- [ ] E.3 Extend the Deployment template to inject `SPRING_DATASOURCE_PASSWORD` from the referenced Secret via `valueFrom.secretKeyRef`
+- [ ] E.4 `helm template` with defaults renders a valid Deployment + ConfigMap pointing at the local-dev Postgres; `helm lint` clean
+- [ ] E.5 Extend `services/account-service/README.md`: how to run Postgres locally (compose up), how to apply Flyway migrations, how to seed test data, link to spec
+- [ ] E.6 Document filter and pagination contract in the OpenAPI
 
-## 7. Documentation
+## Build & verify
 
-- [x] 7.1 Extend `services/account-service/README.md`: how to run Postgres locally (compose up), how to apply Flyway migrations (Spring Boot does it on startup), how to seed test data, link to spec
-- [x] 7.2 Document filter and pagination contract in the OpenAPI
+- [ ] V.1 `./gradlew :services:account-service:spotlessApply`
+- [ ] V.2 `./gradlew :services:account-service:checkstyleMain`
+- [ ] V.3 `./gradlew :services:account-service:test`
+- [ ] V.4 `scripts/lint.sh` clean
+- [ ] V.5 `./gradlew :services:account-service:jibDockerBuild` produces a local image
+- [ ] V.6 `helm lint services/account-service/deploy/helm/account-service`
+- [ ] V.7 Manual end-to-end: install via Helm, `curl /api/v1/accounts` returns `200 {"content":[],...}` (empty page)
 
-## 8. Build & verify
+## OpenSpec finalization
 
-- [x] 8.1 `./gradlew :services:account-service:spotlessApply`
-- [x] 8.2 `./gradlew :services:account-service:checkstyleMain`
-- [x] 8.3 `./gradlew :services:account-service:test`
-- [x] 8.4 `scripts/lint.sh` clean
-- [x] 8.5 `./gradlew :services:account-service:jibDockerBuild` produces a local image
-- [x] 8.6 `helm lint services/account-service/deploy/helm/account-service`
-- [x] 8.7 Manual end-to-end: install via Helm, `curl /api/v1/accounts` returns `200 {"content":[],...}` (empty page)
-
-## 9. OpenSpec finalization
-
-- [x] 9.1 `openspec status --change "add-list-accounts"` reports all artifacts done
-- [ ] 9.2 After implementation and merge, run `/opsx:archive add-list-accounts`
+- [ ] F.1 `openspec status --change "add-list-accounts"` reports all artifacts done
+- [ ] F.2 After implementation and merge, run `/opsx:archive add-list-accounts`

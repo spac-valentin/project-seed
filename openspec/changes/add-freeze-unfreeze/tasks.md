@@ -1,25 +1,31 @@
-## 1. Domain + enum
+## 0. Skeleton
 
-- [ ] 1.1 Add `FreezeReason` enum `{ SUSPECTED_FRAUD, COURT_ORDER, KYC_INCOMPLETE, OPERATIONAL, OTHER }`
-- [ ] 1.2 Extend `AccountStatus.transitionTo(next)` to allow `OPEN → FROZEN` and `FROZEN → OPEN`; reject others with `InvalidStateTransitionException`
-- [ ] 1.3 Extend the sealed `AccountEvent` catalog with `account.frozen` and `account.unfrozen`
+- [ ] 0.1 Add `FreezeReason` enum `{ SUSPECTED_FRAUD, COURT_ORDER, KYC_INCOMPLETE, OPERATIONAL, OTHER }` in `model/`
+- [ ] 0.2 `freezeaccount/` feature package: stub `FreezeAccountService`, stub `FreezeAccountController` (`POST /api/v1/accounts/{id}/freeze`), `FreezeRequest(FreezeReason reason)` record
+- [ ] 0.3 `unfreezeaccount/` feature package: stub `UnfreezeAccountService`, stub `UnfreezeAccountController` (`POST /api/v1/accounts/{id}/unfreeze`), `UnfreezeRequest(FreezeReason reason)` record
+- [ ] 0.4 Wire both service beans in config
 
-## 2. Freeze endpoint
+## A. Domain model
 
-- [ ] 2.1 `freezeaccount/` feature package: `FreezeAccountService`, `FreezeAccountController` (`POST /api/v1/accounts/{id}/freeze`), `FreezeRequest(FreezeReason reason)`, `AccountResponse`
-- [ ] 2.2 Service flow: idempotency guard → `findByIdForUpdate` (lock + return `aggregateSeqNo`) → validate `status == OPEN` (else 409 `INVALID_STATE_TRANSITION`) → save with `status=FROZEN` → enqueue `account.frozen` event in same TX
-- [ ] 2.3 OpenAPI annotations + examples; surface 24h idempotency contract
+- [ ] A.1 Extend `AccountStatus.transitionTo(next)` to allow `OPEN → FROZEN` and `FROZEN → OPEN`; reject others with `InvalidStateTransitionException`
+- [ ] A.2 Extend the sealed `AccountEvent` catalog with `account.frozen` and `account.unfrozen`
+- [ ] A.3 Unit tests for `AccountStatus.transitionTo` covering `OPEN→FROZEN`, `FROZEN→OPEN`, and rejections
 
-## 3. Unfreeze endpoint
+## B. Persistence & messaging
 
-- [ ] 3.1 `unfreezeaccount/` feature package: `UnfreezeAccountService`, `UnfreezeAccountController` (`POST /api/v1/accounts/{id}/unfreeze`), `UnfreezeRequest(FreezeReason reason)`
-- [ ] 3.2 Service flow: idempotency guard → `findByIdForUpdate` → validate `status == FROZEN` (else 409 `INVALID_STATE_TRANSITION`) → save with `status=OPEN` → enqueue `account.unfrozen` event
-- [ ] 3.3 OpenAPI annotations + examples
+No new persistence or messaging adapters needed — reuses existing `AccountPersistencePort.findByIdForUpdate` and outbox from `add-open-account`.
 
-## 4. Tests
+## C. Services
 
-- [ ] 4.1 Unit tests for both services with mocked ports
-- [ ] 4.2 Integration tests:
+- [ ] C.1 Implement `FreezeAccountService`: idempotency guard → `findByIdForUpdate` (lock + return `aggregateSeqNo`) → validate `status == OPEN` (else 409 `INVALID_STATE_TRANSITION`) → save with `status=FROZEN` → enqueue `account.frozen` event in same TX
+- [ ] C.2 Implement `UnfreezeAccountService`: idempotency guard → `findByIdForUpdate` → validate `status == FROZEN` (else 409 `INVALID_STATE_TRANSITION`) → save with `status=OPEN` → enqueue `account.unfrozen` event
+- [ ] C.3 Unit tests for both services with mocked ports
+
+## D. Controllers & DTOs
+
+- [ ] D.1 Finalize `FreezeAccountController` and `UnfreezeAccountController` wiring and response mapping
+- [ ] D.2 OpenAPI annotations + examples for both endpoints; surface 24h idempotency contract
+- [ ] D.3 Integration tests:
   - Freeze `OPEN` → `200` + `account.frozen` event with monotonic `aggregateSeqNo`
   - Freeze `FROZEN` (same idem-key) → cached `200` replay
   - Freeze `FROZEN` (different idem-key) → 409 `INVALID_STATE_TRANSITION`
@@ -29,15 +35,15 @@
   - Unfreeze `OPEN` → 409 `INVALID_STATE_TRANSITION`
   - Lock-timeout simulation → 503 `RESOURCE_BUSY` with `Retry-After: 1`
 
-## 5. Build & verify
+## Build & verify
 
-- [ ] 5.1 `./gradlew :services:account-service:spotlessApply`
-- [ ] 5.2 `./gradlew :services:account-service:checkstyleMain`
-- [ ] 5.3 `./gradlew :services:account-service:test`
-- [ ] 5.4 `scripts/lint.sh` clean
-- [ ] 5.5 `helm lint services/account-service/deploy/helm/account-service`
+- [ ] V.1 `./gradlew :services:account-service:spotlessApply`
+- [ ] V.2 `./gradlew :services:account-service:checkstyleMain`
+- [ ] V.3 `./gradlew :services:account-service:test`
+- [ ] V.4 `scripts/lint.sh` clean
+- [ ] V.5 `helm lint services/account-service/deploy/helm/account-service`
 
-## 6. OpenSpec finalization
+## OpenSpec finalization
 
-- [ ] 6.1 `openspec status --change "add-freeze-unfreeze"` reports all artifacts done
-- [ ] 6.2 After implementation and merge, run `/opsx:archive add-freeze-unfreeze`
+- [ ] F.1 `openspec status --change "add-freeze-unfreeze"` reports all artifacts done
+- [ ] F.2 After implementation and merge, run `/opsx:archive add-freeze-unfreeze`
