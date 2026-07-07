@@ -49,17 +49,17 @@ No service layer for the scaffold — `HelloController` returns a static respons
 
 ## Build & verify
 
-- [ ] V.1 `./gradlew :account-service:spotlessApply`
-- [ ] V.2 `./gradlew :account-service:checkstyleMain`
-- [ ] V.3 `./gradlew :account-service:test`
-- [ ] V.4 `./gradlew checkGradleVersions`
-- [ ] V.5 `./gradlew buildHealth` clean (account-service has no unused/misconfigured deps)
-- [ ] V.6 `scripts/lint.sh` clean
-- [ ] V.7 `./gradlew :account-service:jibDockerBuild` produces a local image
-- [ ] V.8 `helm lint helm/account-service`
-- [ ] V.9 Manual end-to-end test: install via Helm on a local cluster, `port-forward`, `curl /api/v1/hello` returns `200 {"message":"Hello"}`
+- [x] V.1 `./gradlew :account-service:spotlessApply`
+- [x] V.2 `./gradlew :account-service:checkstyleMain`
+- [x] V.3 `./gradlew :account-service:test`
+- [x] V.4 `./gradlew checkGradleVersions`
+- [x] V.5 `./gradlew buildHealth` clean (account-service has no unused/misconfigured deps)
+- [x] V.6 `scripts/lint.sh` clean
+- [x] V.7 `./gradlew :account-service:jibDockerBuild` produces a local image
+- [x] V.8 `helm lint helm/account-service`
+- [x] V.9 Manual end-to-end test: install via Helm on a local cluster, `port-forward`, `curl /api/v1/hello` returns `200 {"message":"Hello"}`
 
 ## OpenSpec finalization
 
-- [ ] F.1 `openspec status --change "add-account-scaffold"` reports all artifacts done
+- [x] F.1 `openspec status --change "add-account-scaffold"` reports all artifacts done
 - [ ] F.2 After implementation and merge, run `/opsx:archive add-account-scaffold` to move the change to `openspec/changes/archive/` and sync deltas into `openspec/specs/`
