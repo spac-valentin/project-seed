@@ -1,6 +1,0 @@
-apiVersion: v2
-type: application
-name: account-service
-version: 0.1.0
-appVersion: "0.1.0"
-description: Account service scaffold — sanity-check endpoint and base runtime

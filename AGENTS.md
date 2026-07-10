@@ -35,7 +35,6 @@
 
 | Service           | Module path        | Purpose                                  |
 |--------------------|---------------------|-------------------------------------------|
-| `account-service`  | `account-service/`  | Scaffold runtime — `GET /api/v1/hello` sanity-check endpoint, base for upcoming account/ledger capabilities |
 
 ---
 

@@ -33,14 +33,6 @@ context: |
   change reveals missing infra, pause the feature, raise a new prerequisite
   change, merge it, then resume.
 
-  Reference layout:
-    - openspec/changes/_superseded/add-account-service/ — large pre-split
-      change kept for diffing.
-    - openspec/changes/add-account-scaffold/ — canonical prerequisite change
-      (runtime shell + Helm chart + sanity endpoint) every later feature
-      builds on.
-    - other openspec/changes/add-* — endpoint-per-change feature pattern.
-
   ## Capability evolution
   A capability is grown across many changes. Each change's
   specs/<capability>/spec.md contributes a delta:
