@@ -1,10 +1,10 @@
 ## 0. Skeleton
 
-- [ ] 0.1 Add `libs.versions.toml` aliases: `spring-boot-starter-data-jpa`, `flyway-core`, `postgresql`
-- [ ] 0.2 Wire into `services/account-service/build.gradle` via `libs.<alias>`
-- [ ] 0.3 Stub `AccountPersistencePort.list(filters, pageable)` interface
-- [ ] 0.4 `listaccounts/` feature package: stub `ListAccountsService`, stub `ListAccountsController` (`GET /api/v1/accounts`), `AccountResponse` record
-- [ ] 0.5 Stub `GlobalExceptionHandler` (`@ControllerAdvice`) — empty, wired
+- [x] 0.1 Add `libs.versions.toml` aliases: `spring-boot-starter-data-jpa`, `flyway-core`, `postgresql`
+- [x] 0.2 Wire into `services/account-service/build.gradle` via `libs.<alias>`
+- [x] 0.3 Stub `AccountPersistencePort.list(filters, pageable)` interface
+- [x] 0.4 `listaccounts/` feature package: stub `ListAccountsService`, stub `ListAccountsController` (`GET /api/v1/accounts`), `AccountResponse` record
+- [x] 0.5 Stub `GlobalExceptionHandler` (`@ControllerAdvice`) — empty, wired
 
 ## A. Domain model
 
