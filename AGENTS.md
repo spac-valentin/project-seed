@@ -2,6 +2,8 @@
 
 > This document serves as the primary reference for **AI coding agents** and **human developers** working in this mono-repo. Claude Code `gem-*` subagents also receive glob-scoped rules from [.claude/rules/](.claude/rules/) loaded automatically when working with a matching file. Read this file in full before making any changes.
 
+> **Context hygiene for AI agents:** For codebase discovery during implementation (finding existing feature packages, scanning port interfaces, locating entity classes, etc.), prefer spawning the `Explore` subagent rather than running grep/read inline. The raw output stays out of the main context window; only the summary returns.
+
 ---
 
 ## Table of Contents

@@ -69,7 +69,7 @@ run_gradle_check() {
     "$root_dir/gradlew" -p "$root_dir" "$@" >"$out" 2>&1
     local gradle_status=$?
     if [ "$gradle_status" -ne 0 ]; then
-        cat "$out"
+        grep -E "error:|FAILED|> Task|Exception|warning:" "$out" | head -80
         echo "--- $label FAILED (exit $gradle_status) ---"
         failed=true
     else
