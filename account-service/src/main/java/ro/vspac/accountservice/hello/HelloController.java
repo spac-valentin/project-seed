@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 class HelloController {
 
   @GetMapping("/hello")
-  Object hello() {
-    throw new UnsupportedOperationException("TODO D.1: return greeting");
+  HelloResponse hello() {
+    return new HelloResponse("hello");
   }
 }

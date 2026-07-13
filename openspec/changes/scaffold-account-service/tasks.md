@@ -9,8 +9,8 @@
 
 ## D. Controllers & DTOs
 
-- [ ] D.1 Implement `HelloController.hello()` — return `HelloResponse("hello")` record with `200 OK`; add `HelloResponse` record in the `hello` package
-- [ ] D.2 Write `HelloControllerTest` (`@WebMvcTest`) — assert `GET /api/v1/hello` returns `200`, body `{"message":"hello"}`, `Content-Type: application/json`
+- [x] D.1 Implement `HelloController.hello()` — return `HelloResponse("hello")` record with `200 OK`; add `HelloResponse` record in the `hello` package
+- [x] D.2 Write `HelloControllerTest` (`@WebMvcTest`) — assert `GET /api/v1/hello` returns `200`, body `{"message":"hello"}`, `Content-Type: application/json`
 
 ## E. Cross-cutting
 
