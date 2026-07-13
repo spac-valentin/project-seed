@@ -14,8 +14,8 @@
 
 ## E. Cross-cutting
 
-- [ ] E.1 Add Helm chart skeleton at `helm/account-service/` — `Chart.yaml`, `values.yaml`, `templates/deployment.yaml`, `templates/service.yaml`, `templates/configmap.yaml` (externalise port + log-level)
-- [ ] E.2 Run `helm lint helm/account-service/` and `helm template helm/account-service/` — fix any errors
+- [x] E.1 Add Helm chart skeleton at `helm/account-service/` — `Chart.yaml`, `values.yaml`, `templates/deployment.yaml`, `templates/service.yaml`, `templates/configmap.yaml` (externalise port + log-level)
+- [x] E.2 Run `helm lint helm/account-service/` and `helm template helm/account-service/` — fix any errors
 
 ## Build & verify
 
