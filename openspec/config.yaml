@@ -50,8 +50,7 @@ rules:
     - Open with one sentence naming the value the change delivers.
     - One change = one user-visible verb OR one prerequisite that unblocks a
       named follow-up feature. Never both in the same change.
-    - If the feature needs infra that does not yet exist, split: land the
-      prerequisite first, merge it, then open the feature change.
+    - "If the feature needs infra that does not yet exist, split: land the prerequisite first, merge it, then open the feature change."
     - Always include a "Capabilities" section listing new vs modified.
     - Under "Impact > Depends on", list prior changes this one builds on and
       link to the archived change or merged PR. Do not open a change whose
