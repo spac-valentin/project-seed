@@ -19,11 +19,11 @@
 
 ## Build & verify
 
-- [ ] V.1 `./gradlew account-service:spotlessCheck account-service:checkstyleMain account-service:test account-service:archTest` — all green
-- [ ] V.2 `./gradlew lintAll` — no new violations
-- [ ] V.3 Deploy to local OrbStack cluster via `helm install account-service helm/account-service/`; `kubectl port-forward` to `GET /api/v1/hello` → `200 {"message":"hello"}`
+- [x] V.1 `./gradlew account-service:spotlessCheck account-service:checkstyleMain account-service:test account-service:archTest` — all green
+- [x] V.2 `./gradlew lintAll` — no new violations
+- [x] V.3 Deploy to local OrbStack cluster via `helm install account-service helm/account-service/`; `kubectl port-forward` to `GET /api/v1/hello` → `200 {"message":"hello"}`
 
 ## OpenSpec finalization
 
-- [ ] F.1 `openspec status --change "scaffold-account-service"` — confirm all artifacts done
+- [x] F.1 `openspec status --change "scaffold-account-service"` — confirm all artifacts done
 - [ ] F.2 `openspec archive --change "scaffold-account-service"` — archive the change

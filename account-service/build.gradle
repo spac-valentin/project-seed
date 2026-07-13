@@ -2,9 +2,29 @@ plugins {
     id 'java'
     id 'org.springframework.boot'
     id 'io.spring.dependency-management'
+    id 'com.google.cloud.tools.jib'
 }
 
 group = 'ro.vspac'
+
+jib {
+    from {
+        image = 'eclipse-temurin:25-jre'
+    }
+    to {
+        image = 'account-service'
+        tags = ['latest']
+    }
+    container {
+        ports = ['8080', '8081']
+        jvmFlags = ['-Dspring.config.additional-location=optional:/workspace/config/']
+    }
+}
+
+// Jib does not support Gradle configuration cache
+tasks.withType(com.google.cloud.tools.jib.gradle.JibTask).configureEach {
+    notCompatibleWithConfigurationCache('Jib does not support configuration cache')
+}
 
 dependencies {
     implementation libs.spring.boot.starter.web
