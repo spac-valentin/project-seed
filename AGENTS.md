@@ -114,19 +114,7 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 ---
 
 ## Code Quality & Linting
-
-| Tool | Command | What it does |
-|------|---------|--------------|
-| **Spotless** | `./gradlew spotlessApply` | Auto-format code (Google Java Format). The lint gate only *checks* (`spotlessCheck`) — run `spotlessApply` yourself when it flags a violation |
-| **Checkstyle** | `./gradlew checkstyleMain` | Convention checks (banned annotations, imports) — config in `config/checkstyle/` |
-| **ArchUnit** | `./gradlew <service>:archTest` | Architecture rules — own `archTest` source set (`src/archTest/java`, no Spring context, seconds to run); part of `check` and every lint pass. Template in `config/archunit/` |
-| **Coverage gate** | runs with `./gradlew check` | `jacocoTestCoverageVerification` — build fails below 70% line coverage (skipped until a module has its first test) |
-| **Build Health** | `./gradlew buildHealth` | Detect unused/misconfigured dependencies |
-| **Version check** | `./gradlew checkGradleVersions` | Detect hardcoded versions in `build.gradle` (incl. `toolVersion`). Plugin versions in `settings.gradle` `pluginManagement` are the single exemption |
-| **All checks** | `scripts/lint.sh` | One `./gradlew lintAll` invocation (Spotless check, Checkstyle, PMD, Forbidden-APIs, Modernizer, SpotBugs, ErrorProne+NullAway, ArchUnit, Build Health) + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)) — fires on every session stop. |
-
-
-> **Note:** Do not run the individual Gradle tasks above as a substitute for `scripts/lint.sh`. If a check is missing from the script, add it to the `lintAll` aggregate in the root `build.gradle`.
+One `./gradlew lintAll` invocation (Spotless check, Checkstyle, PMD, Forbidden-APIs, Modernizer, SpotBugs, ErrorProne+NullAway, ArchUnit, Build Health) + version check. Wired as a `Stop` hook ([.claude/settings.json](.claude/settings.json)) — fires on every session stop.
 
 ### Git Hooks
 
@@ -145,51 +133,3 @@ Tests live under `src/test/` in each service module; ArchUnit convention tests l
 - **Metrics**: Micrometer (auto-configured by Spring Boot Actuator).
 
 ---
-
-## Containerization & Deployment
-
-### Container Images
-
-- Built with **Jib** Gradle plugin (no Dockerfile needed).
-- Run `./gradlew :<service-name>:jibDockerBuild` to build a local Docker image.
-
----
-
-## Conventions
-
-> Detailed coding conventions are indexed in **[CONVENTIONS.md](./docs/conventions/CONVENTIONS.md)**. Most of the actual rules — naming, error handling, commit format, branching, DTO/record usage, DI style, and more — live as glob-scoped files in **[.claude/rules/](.claude/rules/)**, which load automatically when you work with a matching file.
->
-> **Always consult `CONVENTIONS.md` before writing or reviewing code.**
-
----
-
-## Common Tasks
-
-### Adding a new REST endpoint
-
-1. Create a feature package under the service: `<feature>/`.
-2. Add the service class with business logic (e.g., `CreateOrderService`).
-3. If the service needs external data, define an outbound port interface in `port/`.
-4. Implement the outbound port in `persistence/` or `messaging/`.
-5. Add the controller, request/response records, and MapStruct mapper in the feature package.
-6. Wire the service and any adapter implementations in `config/` using `@Configuration` + `@Bean`. `@RestController` classes need no explicit bean declaration — they're discovered by component scan. Never add `@Component`/`@Service` to service or adapter classes.
-7. Write tests: unit test for the service, integration test end-to-end.
-
-### Adding a new Pub/Sub consumer
-
-1. Create a feature package (or add to an existing one if it belongs to the same feature).
-2. Implement the service with business logic.
-3. Create the Pub/Sub subscriber in the feature package or `messaging/`.
-4. The subscriber maps the message to a domain command and calls the service.
-
-### Adding a new Pub/Sub publisher
-
-1. Define the outbound port interface in `port/` (e.g., `OrderEventPublisherPort`). All port interfaces must end with the `Port` suffix (ArchUnit-enforced).
-2. Implement the adapter in `messaging/` (e.g., `GcpOrderEventPublisher implements OrderEventPublisherPort`) using Spring Cloud GCP Pub/Sub.
-3. The service calls the port interface — it doesn't know about Pub/Sub.
-
-### Adding a shared utility
-
-1. Add the class to `shared/common/`.
-2. Keep it business-agnostic — no domain logic in shared modules.
-3. Services depend on shared modules, never the reverse.

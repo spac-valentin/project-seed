@@ -31,5 +31,4 @@ The name must be lowercase kebab-case (e.g. `order-service`). The script creates
 | [AGENTS.md](AGENTS.md) | Top-level guide for humans and AI agents |
 | [docs/conventions/](docs/conventions/) | Coding conventions, naming, testing, API design |
 | [docs/adr/](docs/adr/) | Architecture decision records |
-| [docs/runbooks/](docs/runbooks/) | Operational runbooks (template: [TEMPLATE.md](docs/runbooks/TEMPLATE.md)) |
 | [.claude/](.claude/) | Claude Code agents and skills |
