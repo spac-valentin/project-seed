@@ -1,0 +1,10 @@
+plugins {
+    id 'java'
+}
+
+group = 'ro.vspac'
+
+dependencies {
+    testImplementation libs.bundles.junit.launcher
+    testImplementation libs.assertj.core
+}

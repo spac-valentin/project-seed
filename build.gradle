@@ -169,7 +169,11 @@ allprojects {
 
             dependencies {
                 implementation enforcedPlatform(libs.slf4j.bom)
-                implementation enforcedPlatform(libs.spring.boot.dependencies)
+                // platform (non-enforced) so the JUnit BOM's strict constraint for JUnit
+                // artifacts wins over Spring Boot's preferred version. enforcedPlatform
+                // would create a strict constraint conflict whenever the catalog's junit
+                // version differs from what spring-boot-dependencies pins.
+                implementation platform(libs.spring.boot.dependencies)
                 testImplementation enforcedPlatform(libs.junit.bom)
             }
 

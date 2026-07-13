@@ -53,8 +53,12 @@ needs_java_lint() {
         return 0
     fi
     local dirty
-    dirty=$(git -C "$root_dir" status --porcelain 2>/dev/null \
-        | awk '{ for (i=2; i<=NF; i++) print $i }' \
+    # git diff --name-only HEAD: tracked changes (staged + unstaged) vs HEAD — handles
+    # renames cleanly (outputs new name only, one path per line, no awk parsing needed).
+    # git ls-files --others: untracked new files not yet staged.
+    dirty=$(
+        { git -C "$root_dir" diff --name-only HEAD 2>/dev/null; \
+          git -C "$root_dir" ls-files --others --exclude-standard 2>/dev/null; } \
         | grep -E '\.java$|(^|/)build\.gradle$' \
         || true)
     [ -n "$dirty" ]

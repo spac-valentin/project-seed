@@ -40,3 +40,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'project-seed'
+
+include 'shared:common'

@@ -82,6 +82,29 @@ mkdir -p "$ARCH_TEST_JAVA/architecture"
 
 echo "  Created directory structure"
 
+# --- 1b. package-info.java files with @NullMarked ---
+# NullAway (configured with OnlyNullMarked=true) silently skips any class whose package
+# lacks @NullMarked. A package-info.java in each package ensures full null-safety coverage.
+# NullAway checks the IMMEDIATE package of each class, so every package needs its own file.
+
+write_package_info() {
+  local pkg_path="$1"
+  local pkg_name="$2"
+  cat > "$pkg_path/package-info.java" << PKGINFO
+@NullMarked
+package $pkg_name;
+
+import org.jspecify.annotations.NullMarked;
+PKGINFO
+}
+
+write_package_info "$MAIN_JAVA" "$FULL_PACKAGE"
+for pkg in "${VERTICAL_SLICE_PACKAGES[@]}"; do
+  write_package_info "$MAIN_JAVA/$pkg" "$FULL_PACKAGE.$pkg"
+done
+
+echo "  Created package-info.java with @NullMarked in root and sub-packages"
+
 # --- 2. build.gradle ---
 
 cat > "$SERVICE_DIR/build.gradle" << 'GRADLE'
@@ -201,6 +224,8 @@ fi
 echo ""
 echo "Done. Next steps:"
 echo "  1. Replace src/main/java/$PACKAGE_PATH/_feature_placeholder/ with your first feature package."
+echo "     Each new feature package needs its own package-info.java with @NullMarked — NullAway"
+echo "     checks the immediate package only and silently skips packages without it."
 echo "  2. Commit the generated gradle.lockfile alongside the rest of the scaffold."
 echo "  3. Verify: ./gradlew $SERVICE_NAME:build   (runs ArchUnit archTest + the coverage gate)"
 echo "  4. The generated build.gradle is intentionally minimal — even test dependencies are"
@@ -211,3 +236,5 @@ echo "     never raw coordinates) only when your first feature actually needs th
 echo "     unused deps makes './gradlew buildHealth' flag them as dead weight from day one."
 echo "     Remember to regenerate the lockfile after any dependency change:"
 echo "       ./gradlew :$SERVICE_NAME:dependencies --write-locks"
+echo "  5. To use aggregate roots, add 'implementation project(':shared:common')' to build.gradle"
+echo "     (and regenerate the lockfile) when your first entity that extends AggregateRoot lands."

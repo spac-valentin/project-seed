@@ -16,6 +16,7 @@ import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.ConditionEvents;
 import com.tngtech.archunit.lang.SimpleConditionEvent;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
@@ -128,6 +129,21 @@ class ConventionArchTest {
           .should()
           .haveRawType(Optional.class)
           .as("Optional must only be used as return type, not as a field")
+          .allowEmptyShould(true);
+
+  @ArchTest
+  static final ArchRule no_optional_parameters =
+      noMethods()
+          .should()
+          .haveRawParameterTypes(
+              new DescribedPredicate<List<JavaClass>>("including Optional") {
+                @Override
+                public boolean test(List<JavaClass> paramTypes) {
+                  return paramTypes.stream()
+                      .anyMatch(c -> c.isAssignableTo(Optional.class));
+                }
+              })
+          .as("Optional must only be used as return type, not as a method parameter")
           .allowEmptyShould(true);
 
   // --- Outbound ports must be suffixed with Port ---

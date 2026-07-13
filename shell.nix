@@ -9,6 +9,10 @@ let
 in
 pkgs.mkShell {
   buildInputs = [
+    # Java 25 toolchain — sets JAVA_HOME; use ./gradlew for builds (wrapper pins Gradle version)
+    pkgs.jdk25
+    pkgs.gradle
+
     pkgs.adr-tools
     pkgs.kubernetes-helm
     pkgs.nodejs_22
