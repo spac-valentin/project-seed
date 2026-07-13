@@ -1,11 +1,11 @@
 ## 0. Skeleton
 
-- [ ] 0.1 Register `account-service` module in `settings.gradle` and create `account-service/build.gradle` with Spring Boot + Actuator dependencies
-- [ ] 0.2 Create `ro.vspac.accountservice.AccountServiceApplication` with `@SpringBootApplication`
-- [ ] 0.3 Add `account-service/src/main/resources/application.yml` (server port 8080, management port 8081, app name)
-- [ ] 0.4 Create `ro.vspac.accountservice.hello.HelloController` stub — `GET /api/v1/hello` mapped, body throws `UnsupportedOperationException("TODO D.1: return greeting")`
-- [ ] 0.5 Add `account-service/src/archTest/` source set and wire `ConventionArchTest` from the template in `config/archunit/`
-- [ ] 0.6 Verify `./gradlew account-service:compileJava account-service:archTest` passes
+- [x] 0.1 Register `account-service` module in `settings.gradle` and create `account-service/build.gradle` with Spring Boot + Actuator dependencies
+- [x] 0.2 Create `ro.vspac.accountservice.AccountServiceApplication` with `@SpringBootApplication`
+- [x] 0.3 Add `account-service/src/main/resources/application.yml` (server port 8080, management port 8081, app name)
+- [x] 0.4 Create `ro.vspac.accountservice.hello.HelloController` stub — `GET /api/v1/hello` mapped, body throws `UnsupportedOperationException("TODO D.1: return greeting")`
+- [x] 0.5 Add `account-service/src/archTest/` source set and wire `ConventionArchTest` from the template in `config/archunit/`
+- [x] 0.6 Verify `./gradlew account-service:compileJava account-service:archTest` passes
 
 ## D. Controllers & DTOs
 
