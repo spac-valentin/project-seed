@@ -70,7 +70,7 @@ Package naming: hyphens are dropped and words concatenated — `account-service`
 
 ### Architecture Rules (enforced by ArchUnit)
 
-Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/domain-model.md), [.claude/rules/outbound-ports.md](.claude/rules/outbound-ports.md), and [config/archunit/ConventionArchTest.java.template](config/archunit/ConventionArchTest.java.template).
+Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/domain-model.md), [.claude/rules/feature-services-and-ports.md](.claude/rules/feature-services-and-ports.md), and [config/archunit/ConventionArchTest.java.template](config/archunit/ConventionArchTest.java.template).
 
 ### Key Principles
 
@@ -79,6 +79,17 @@ Enforced architecture rules: see [.claude/rules/domain-model.md](.claude/rules/d
 - **Outbound ports are interfaces**: repository and gateway contracts live in `port/`. Implementations live in `persistence/` or `messaging/`.
 - **No inbound port interfaces by default**: controllers call services directly. Introduce an inbound port interface only when multiple adapters (e.g., REST + Pub/Sub) invoke the same use-case.
 - **DTOs are feature concerns**: request/response records live in the feature package. They never leak into the domain model.
+
+### Shared Modules
+
+| Module | Path | Purpose |
+|--------|------|---------|
+| `shared/common` | `shared/common/` | Business-agnostic utilities only. No domain logic. Services depend on it, never the reverse. |
+| `shared/test-fixtures` | `shared/test-fixtures/` | Shared test utilities (builders, fakes, object mothers, Testcontainers helpers). |
+
+- Depend on `shared/test-fixtures` with: `testImplementation(testFixtures(project(':shared:test-fixtures')))`.
+- `shared/test-fixtures` may depend on `shared/common` but not on any service module.
+- A `shared/<name>` module is invisible to Gradle until it has a `build.gradle` and is registered in `settings.gradle` (`include 'shared:<name>'`).
 
 ---
 

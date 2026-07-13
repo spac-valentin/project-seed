@@ -2,6 +2,8 @@
 description: When an Architecture Decision Record is required and how to create one
 paths:
   - "docs/adr/**/*.md"
+  - "**/build.gradle"
+  - "**/libs.versions.toml"
 ---
 
 An ADR is required for:

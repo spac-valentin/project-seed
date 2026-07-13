@@ -25,7 +25,7 @@ paths:
 
 ## Error handling
 
-- "Parse, don't validate": define types that make illegal state unrepresentable; validate/parse at the adapter boundary so the domain only sees well-formed types.
+- "Parse, don't validate": validate/parse at the adapter boundary so the domain only sees well-formed types. For typed ID wrappers and JDK-type specifics, see [domain-model.md](domain-model.md).
 - Prefer unchecked exceptions. Use checked exceptions only when the caller can and should handle the condition.
 - Domain-specific exceptions (e.g. `OrderNotFoundException`) extend a common base, and must be unchecked (ArchUnit-enforced: `domain_exceptions_must_extend_runtime_exception` — any class in `exception/` ending with `Exception` must be assignable to `RuntimeException`); map to an RFC 9457 Problem Details response in `@ControllerAdvice`/`@ExceptionHandler` — see [.claude/rules/controllers.md](controllers.md).
 - Annotate non-null fields/params with `@NonNull` — the annotation is the contract, no redundant defensive null checks in internal code. Put it on the field itself, not on a constructor parameter.
