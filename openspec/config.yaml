@@ -32,34 +32,15 @@ context: |
   couples two reviews and defeats the split. If discovery during the feature
   change reveals missing infra, pause the feature, raise a new prerequisite
   change, merge it, then resume.
-
-  Reference layout:
-    - openspec/changes/_superseded/add-account-service/ — large pre-split
-      change kept for diffing.
-    - openspec/changes/add-account-scaffold/ — canonical prerequisite change
-      (runtime shell + Helm chart + sanity endpoint) every later feature
-      builds on.
-    - other openspec/changes/add-* — endpoint-per-change feature pattern.
-
-  ## Capability evolution
-  A capability is grown across many changes. Each change's
-  specs/<capability>/spec.md contributes a delta:
-  - ## ADDED Requirements      — net-new
-  - ## MODIFIED Requirements   — extends an earlier requirement's text
-  Prefer ADDED; MODIFY only when literally extending an existing requirement.
-
-  ## Standard artifact structure
-  .openspec.yaml + proposal.md + design.md + tasks.md +
-  specs/<capability>/spec.md per touched capability.
-  Cross-reference earlier changes by relative link instead of duplicating.
+  Use the ASD-STE100 standard.
 
 rules:
   proposal:
     - Open with one sentence naming the value the change delivers.
     - One change = one user-visible verb OR one prerequisite that unblocks a
       named follow-up feature. Never both in the same change.
-    - If the feature needs infra that does not yet exist, split: land the
-      prerequisite first, merge it, then open the feature change.
+    - "If the feature needs infra that does not yet exist, split: land the
+      prerequisite first, merge it, then open the feature change."
     - Always include a "Capabilities" section listing new vs modified.
     - Under "Impact > Depends on", list prior changes this one builds on and
       link to the archived change or merged PR. Do not open a change whose
@@ -71,7 +52,7 @@ rules:
       shape of the abstraction can be judged against real callers.
     - Document alternatives considered for non-obvious decisions.
   tasks:
-    - Tasks should be completable in under ~2h each.
+    - Read the whole `implement` skill. That's how tasks should be created
     - End with a "Build & verify" section (spotless, checkstyle, test, lint, helm lint).
     - End with an "OpenSpec finalization" section (status + archive).
   spec:
